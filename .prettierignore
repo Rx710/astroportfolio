@@ -1,0 +1,6 @@
+dist
+node_modules
+.astro
+public/demos
+package-lock.json
+src/content/*.yaml
