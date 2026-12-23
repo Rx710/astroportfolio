@@ -8,8 +8,8 @@ const notes = await Promise.all(entries.map(async (entry) => ({ ...entry, ...(aw
 <section id="journal" tabindex="-1" class="journal wrap" aria-labelledby="journal-title">
   <h2 id="journal-title">Notizen</h2>
   <div class="notes">
-    {notes.map(({ data, Content }) => (
-      <details>
+    {notes.map(({ data, Content }, index) => (
+      <details open={index === 0}>
         <summary>
           <span class="title">{data.title}</span>
           <span class="topic">{data.sample ? `Beispielnotiz, ${data.topic}` : data.topic}</span>
@@ -29,9 +29,12 @@ const notes = await Promise.all(entries.map(async (entry) => ({ ...entry, ...(aw
   .journal {
     padding-block: var(--section);
   }
+  h2 {
+    font-size: var(--h2-small);
+  }
 
   .notes {
-    margin-top: clamp(36px, 4vw, 72px);
+    margin-top: clamp(28px, 2.6vw, 44px);
     border-bottom: 1px solid var(--rule);
   }
 

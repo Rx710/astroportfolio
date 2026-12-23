@@ -4,6 +4,7 @@ type: Projektplanung
 order: 1
 tools: [JavaScript, CSS Grid, Local Storage]
 image: ../../assets/images/orbit.jpg
+imageMobile: ../../assets/images/orbit-mobile.jpg
 demo: /demos/orbit.html
 source: /demos/orbit.html
 palette: lavendel

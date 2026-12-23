@@ -29,12 +29,12 @@ import { profile } from '../data/profile';
       formats={['avif', 'webp']}
       fallbackFormat="png"
       widths={[420, 640, 860, 1080]}
-      sizes="(max-width: 900px) 92vw, 48vw"
+      sizes="(max-width: 900px) and (max-aspect-ratio: 3/2) 96vw, 45vw"
       priority
     />
   </div>
 
-  <!-- Derselbe Nachname, nur dort sichtbar, wo er über der Person liegt. -->
+  <!-- Derselbe Nachname in Weiß, nur dort sichtbar, wo er über der Person liegt. -->
   <div class="over" aria-hidden="true">
     <span class="name last">{profile.lastName}</span>
   </div>
@@ -122,7 +122,7 @@ import { profile } from '../data/profile';
     inset: 0 auto 0 0;
     z-index: 3;
     width: 134%;
-    color: var(--name-over);
+    color: #ffffff;
     pointer-events: none;
     mask: url('../assets/images/portrait-mask.webp') 50% calc(100% - var(--strip)) no-repeat;
     mask-size: auto min(100% - var(--strip) - 1.6vw, 52vw);
@@ -166,44 +166,87 @@ import { profile } from '../data/profile';
     }
   }
 
-  @media (max-width: 900px) {
+  /* Niedrige Fenster (Laptops, Smartphones im Querformat): flachere, dafür breitere Buchstaben. */
+  @media (min-aspect-ratio: 9/5), (max-width: 900px) and (min-aspect-ratio: 3/2) {
     .hero {
-      --name: 25vw;
+      --name: 13.5vw;
+      --strip: 68px;
+      --intro-space: 180px;
+
+      min-height: calc(25vw + var(--strip) + var(--intro-space));
+    }
+    .first {
+      font-stretch: 125%;
+    }
+    .last {
+      font-stretch: 121%;
+    }
+    .intro {
+      width: 45vw;
+    }
+    .lead {
+      max-width: 36ch;
+      font-size: clamp(1.0625rem, 0.8rem + 0.6vw, 1.625rem);
+    }
+    .actions {
+      gap: 4px 20px;
+      margin-top: 18px;
+
+      .button {
+        min-height: 46px;
+        padding-inline: 20px;
+      }
+    }
+  }
+
+  /* Smartphone im Querformat: Die beiden Aktionen stehen untereinander. */
+  @media (max-width: 900px) and (min-aspect-ratio: 3/2) {
+    .hero {
+      --intro-space: 232px;
+    }
+  }
+
+  /* Hochformat: Der Nachname steht unter dem Porträt und bleibt so in jeder Farbe gut lesbar. */
+  @media (max-width: 900px) and (max-aspect-ratio: 3/2) {
+    .hero {
+      --name: 23.5vw;
 
       display: flex;
       flex-direction: column;
       height: auto;
       min-height: 0;
-      padding-top: 132vw;
+      padding-top: 137vw;
     }
     .first {
-      top: 0.2em;
-      font-stretch: 117%;
+      font-stretch: 125%;
     }
     .last {
-      top: calc(132vw - 0.86em);
+      top: calc(137vw - 0.8em);
       bottom: auto;
       font-stretch: 63%;
+      letter-spacing: 0;
     }
     .figure {
       top: 21vw;
       bottom: auto;
       left: 50%;
       width: 95.5vw;
-      height: 111vw;
-      overflow-x: visible;
+      height: 94vw;
+      overflow: hidden;
+
+      :global(img) {
+        height: 111vw;
+        max-width: none;
+      }
     }
     .over {
-      width: 100%;
-      mask-position: 50% 21vw;
-      mask-size: 95.5vw 111vw;
+      display: none;
     }
     .intro {
       align-self: stretch;
       width: auto;
       margin: 0;
       padding: 28px var(--gutter) 32px;
-      background: var(--field);
     }
   }
 </style>

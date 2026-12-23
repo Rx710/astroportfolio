@@ -16,22 +16,23 @@ Vor dem Veröffentlichen `.env.example` nach `.env` kopieren und `SITE_URL` setz
 
 ## Inhalte bearbeiten
 
-| Was                                   | Wo                                                 |
-| ------------------------------------- | -------------------------------------------------- |
-| Name, E-Mail, Rolle, Intro, Über mich | `src/data/profile.ts`                              |
-| Farbpaare                             | `src/data/palettes.ts` und `src/styles/global.css` |
-| Porträt                               | `src/assets/images/portrait-cutout.png`            |
-| Projekte (eine Datei pro Projekt)     | `src/content/projects/*.md`                        |
-| Notizen (eine Datei pro Notiz)        | `src/content/journal/*.md`                         |
-| Tools und ihre Gruppen                | `src/content/tools.yaml`                           |
-| Lernthemen                            | `src/content/learning.yaml`                        |
-| Projektdemos                          | `public/demos/`                                    |
+| Was                                  | Wo                                                 |
+| ------------------------------------ | -------------------------------------------------- |
+| Name, E-Mail, Intro, Eckdaten, Links | `src/data/profile.ts`                              |
+| Farbpaare                            | `src/data/palettes.ts` und `src/styles/global.css` |
+| Porträt                              | `src/assets/images/portrait-cutout.png`            |
+| Projekte (eine Datei pro Projekt)    | `src/content/projects/*.md`                        |
+| Notizen (eine Datei pro Notiz)       | `src/content/journal/*.md`                         |
+| Tools und ihre Gruppen               | `src/content/tools.yaml`                           |
+| Lernthemen                           | `src/content/learning.yaml`                        |
+| Projektdemos                         | `public/demos/`                                    |
 
 Die Felder sind in `src/content.config.ts` mit Zod beschrieben. Ein fehlendes Pflichtfeld oder ein falscher Bildpfad bricht den Build mit einer verständlichen Meldung ab.
 
-- **Projekte:** `demo` und `source` sind entweder ein Pfad unter `public/` (z. B. `/demos/orbit.html`) oder eine `https://`-Adresse. `palette` legt die Farbe der Projektfläche fest. Lokale Demos laufen auf breiten Bildschirmen direkt in der Seite und öffnen sich sonst im Dialog, externe in einem neuen Tab. Das Vorschaubild erscheint auf schmalen Bildschirmen und bei externen Demos. Vorschaubilder sind auf 1370 × 945 Pixel ausgelegt und werden beim Build als AVIF, WebP und JPEG in mehreren Breiten erzeugt.
+- **Projekte:** `demo` und `source` sind entweder ein Pfad unter `public/` (z. B. `/demos/orbit.html`) oder eine `https://`-Adresse. `palette` legt die Farbe der Projektfläche fest. Lokale Demos laufen auf breiten Bildschirmen direkt in der Seite und öffnen sich auf schmalen und Touch-Geräten im Dialog, externe in einem neuen Tab. `imageMobile` ist ein optionales Vorschaubild im Hochformat für Smartphones (1170 × 1560 Pixel). Das Vorschaubild erscheint auf schmalen Bildschirmen und bei externen Demos. Vorschaubilder sind auf 1370 × 945 Pixel ausgelegt und werden beim Build als AVIF, WebP und JPEG in mehreren Breiten erzeugt.
 - **Beispielinhalte:** Orbit, Forma und die drei Notizen tragen `sample: true` und werden als „Beispielprojekt“ bzw. „Beispielnotiz“ gekennzeichnet. Nach dem Austausch das Feld entfernen.
-- **Porträt:** `portrait-cutout.png` ist freigestellt (transparenter Hintergrund, 1080 × 1256 Pixel), damit der Vorname hinter und der Nachname vor der Person stehen kann. `portrait-mask.webp` enthält dieselbe Form und färbt den Nachnamen dort um, wo er über der Person liegt. `portrait.jpg` ist das Original dazu. Passe bei einem neuen Foto auch `portraitAlt` an.
+- **Eckdaten und Links:** `facts` und `links` in `src/data/profile.ts` sind leer und erscheinen erst, wenn du sie ausfüllst (Standort, Verfügbarkeit, Ausbildung, GitHub, Lebenslauf).
+- **Porträt:** `portrait-cutout.png` ist freigestellt (transparenter Hintergrund, 1080 × 1256 Pixel), damit der Vorname hinter und der Nachname vor der Person stehen kann. `portrait-mask.webp` enthält dieselbe Form ohne Lücken zwischen Armen und Körper und färbt den Nachnamen dort weiß, wo er über der Person liegt. `portrait.jpg` ist das Original dazu. Passe bei einem neuen Foto auch `portraitAlt` an.
 - **Name im Plakat:** Schriftgröße und `font-stretch` in `Hero.astro` sind auf „Robin“ und „Mahlstädt“ abgestimmt.
 - **Vorschaubild beim Teilen:** `src/assets/images/share.jpg` ist ein Bildschirmfoto des Plakats (1200 × 630 Pixel).
 - **Reihenfolge:** Projekte, Notizen, Tools und Lernthemen werden nach `order` sortiert.

@@ -13,7 +13,6 @@ const list = new Intl.ListFormat('de', { type: 'conjunction' });
   <div class="opening wrap">
     <h2 id="work-title">Projekte zum Ausprobieren</h2>
     <p class="lead inline-hint">Die Demos laufen direkt hier auf der Seite. Klick dich durch.</p>
-    <p class="lead dialog-hint">Tippe auf ein Bild, um die Demo zu öffnen.</p>
   </div>
 
   {projects.map(({ id, data, Content }) => {
@@ -29,17 +28,11 @@ const list = new Intl.ListFormat('de', { type: 'conjunction' });
             {data.sample ? `Beispielprojekt, ${data.type}` : data.type}. Gebaut mit {list.format(data.tools)}.
           </p>
           <div class="links">
-            {external ? (
+            {external && (
               <a class="button button-solid" href={data.demo} target="_blank" rel="noopener">
                 Demo öffnen <Icon name="arrow" />
                 <span class="sr-only">(neuer Tab)</span>
               </a>
-            ) : (
-              <button type="button" class="button button-solid" data-demo={data.demo} data-title={data.title}>
-                <span>
-                  Demo <span class="wide">groß </span>öffnen
-                </span>
-              </button>
             )}
             {data.source &&
               (isExternal(data.source) ? (
@@ -74,9 +67,27 @@ const list = new Intl.ListFormat('de', { type: 'conjunction' });
             class="preview"
             data-demo={data.demo}
             data-title={data.title}
-            aria-label={`Demo von ${data.title} öffnen`}
+            aria-label={`Demo öffnen: ${data.title}`}
           >
-            <Picture src={data.image} alt="" formats={['avif', 'webp']} widths={[480, 800, 1100, 1370]} sizes="94vw" />
+            <Picture
+              src={data.image}
+              alt=""
+              formats={['avif', 'webp']}
+              widths={[480, 800, 1100, 1370]}
+              sizes="94vw"
+              class:list={{ landscape: data.imageMobile }}
+            />
+            {data.imageMobile && (
+              <Picture
+                src={data.imageMobile}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[390, 780, 1170]}
+                sizes="94vw"
+                class="portrait"
+              />
+            )}
+            <span class="button button-solid open">Demo öffnen</span>
           </button>
         )}
       </article>
@@ -100,10 +111,6 @@ const list = new Intl.ListFormat('de', { type: 'conjunction' });
     padding-bottom: 0.3em;
     color: var(--muted);
   }
-  .dialog-hint {
-    display: none;
-  }
-
   .project {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -156,11 +163,13 @@ const list = new Intl.ListFormat('de', { type: 'conjunction' });
     border-radius: 14px;
   }
   .live {
-    height: clamp(680px, 50vw, 860px);
+    /* Passt immer ganz ins Fenster, auch auf niedrigen Laptops. */
+    height: max(520px, min(clamp(680px, 50vw, 860px), 100svh - var(--header-h) - 40px));
     background: #13141a;
   }
   .preview {
     display: none;
+    position: relative;
     overflow: hidden;
 
     &.always {
@@ -169,6 +178,17 @@ const list = new Intl.ListFormat('de', { type: 'conjunction' });
   }
   .preview :global(img) {
     width: 100%;
+  }
+  .preview :global(.portrait) {
+    display: none;
+  }
+  .open {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    max-width: 420px;
+    margin-inline: auto;
   }
 
   /* Tastatur: An der eingebetteten Demo vorbei zum nächsten Inhalt springen. */
@@ -191,11 +211,9 @@ const list = new Intl.ListFormat('de', { type: 'conjunction' });
   @media (max-width: 900px), (pointer: coarse) {
     .live,
     .skip-demo,
-    .inline-hint,
-    .wide {
+    .inline-hint {
       display: none;
     }
-    .dialog-hint,
     .preview {
       display: block;
     }
@@ -215,6 +233,22 @@ const list = new Intl.ListFormat('de', { type: 'conjunction' });
     }
     h3 {
       font-size: 24.5vw;
+    }
+    /* Erst die Demo, dann der Text dazu. */
+    .preview {
+      order: 1;
+    }
+    .about {
+      order: 2;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .preview :global(.landscape) {
+      display: none;
+    }
+    .preview :global(.portrait) {
+      display: block;
     }
   }
 </style>

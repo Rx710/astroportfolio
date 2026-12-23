@@ -1,16 +1,15 @@
-# Jedes Tool verlinkt auf seine Dokumentation. `order` legt die Reihenfolge fest,
-# aus `group` entstehen die Filter (in der Reihenfolge ihres ersten Auftretens).
-- { id: typescript, order: 1, name: TypeScript, group: Frontend, logo: ../assets/logos/typescript.svg, url: "https://www.typescriptlang.org/docs/" }
-- { id: svelte, order: 2, name: Svelte, group: Frontend, logo: ../assets/logos/svelte.svg, url: "https://svelte.dev/docs/svelte/overview" }
-- { id: nextjs, order: 3, name: Next.js, group: Frontend, logo: ../assets/logos/nextjs.svg, url: "https://nextjs.org/docs", darkLogo: invert }
-- { id: spring, order: 4, name: Spring, group: Backend, logo: ../assets/logos/spring.svg, url: "https://spring.io/projects/spring-framework" }
-- { id: nodejs, order: 5, name: Node.js, group: Backend, logo: ../assets/logos/nodejs.svg, url: "https://nodejs.org/docs/latest/api/" }
-- { id: python, order: 6, name: Python, group: Backend, logo: ../assets/logos/python.svg, url: "https://docs.python.org/3/" }
-- { id: postgresql, order: 7, name: PostgreSQL, group: Daten, logo: ../assets/logos/postgresql.svg, url: "https://www.postgresql.org/docs/" }
-- { id: prisma, order: 8, name: Prisma, group: Daten, logo: ../assets/logos/prisma.svg, url: "https://www.prisma.io/docs", darkLogo: white }
-- { id: solr, order: 9, name: Apache Solr, group: Daten, logo: ../assets/logos/solr.svg, url: "https://solr.apache.org/guide/" }
-- { id: vitest, order: 10, name: Vitest, group: Tests, logo: ../assets/logos/vitest.svg, url: "https://vitest.dev/guide/" }
-- { id: playwright, order: 11, name: Playwright, group: Tests, logo: ../assets/logos/playwright.svg, url: "https://playwright.dev/docs/intro" }
-- { id: git, order: 12, name: Git, group: DevOps, logo: ../assets/logos/git.svg, url: "https://git-scm.com/doc" }
-- { id: docker, order: 13, name: Docker, group: DevOps, logo: ../assets/logos/docker.svg, url: "https://docs.docker.com/" }
-- { id: github-actions, order: 14, name: GitHub Actions, note: CI, group: DevOps, logo: ../assets/logos/githubactions.svg, url: "https://docs.github.com/en/actions" }
+# `order` legt die Reihenfolge fest, `group` die Zeile, in der das Tool steht.
+- { id: typescript, order: 1, name: TypeScript, group: Frontend, logo: ../assets/logos/typescript.svg }
+- { id: svelte, order: 2, name: Svelte, group: Frontend, logo: ../assets/logos/svelte.svg }
+- { id: nextjs, order: 3, name: Next.js, group: Frontend, logo: ../assets/logos/nextjs.svg, darkLogo: invert }
+- { id: spring, order: 4, name: Spring, group: Backend, logo: ../assets/logos/spring.svg }
+- { id: nodejs, order: 5, name: Node.js, group: Backend, logo: ../assets/logos/nodejs.svg }
+- { id: python, order: 6, name: Python, group: Backend, logo: ../assets/logos/python.svg }
+- { id: postgresql, order: 7, name: PostgreSQL, group: Daten, logo: ../assets/logos/postgresql.svg }
+- { id: prisma, order: 8, name: Prisma, group: Daten, logo: ../assets/logos/prisma.svg, darkLogo: white }
+- { id: solr, order: 9, name: Apache Solr, group: Daten, logo: ../assets/logos/solr.svg }
+- { id: vitest, order: 10, name: Vitest, group: Tests, logo: ../assets/logos/vitest.svg }
+- { id: playwright, order: 11, name: Playwright, group: Tests, logo: ../assets/logos/playwright.svg }
+- { id: git, order: 12, name: Git, group: DevOps, logo: ../assets/logos/git.svg }
+- { id: docker, order: 13, name: Docker, group: DevOps, logo: ../assets/logos/docker.svg }
+- { id: github-actions, order: 14, name: GitHub Actions, note: CI, group: DevOps, logo: ../assets/logos/githubactions.svg }

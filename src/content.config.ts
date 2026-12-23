@@ -18,6 +18,8 @@ const projects = defineCollection({
       tools: z.array(z.string()).min(1),
       /** Vorschaubild, ausgelegt auf 1370 × 945 Pixel. */
       image: image(),
+      /** Hochformat für Smartphones, ausgelegt auf 1170 × 1560 Pixel. */
+      imageMobile: image().optional(),
       demo: link,
       /** Farbpaar der Projektfläche. */
       palette: z.enum(palettes),
@@ -43,10 +45,9 @@ const tools = defineCollection({
     z.object({
       name: z.string(),
       order: z.number().int(),
-      /** Aus den Gruppennamen entstehen die Filter, in der Reihenfolge ihres ersten Auftretens. */
+      /** Gruppen erscheinen in der Reihenfolge ihres ersten Auftretens. */
       group: z.string(),
       logo: image(),
-      url: z.url(),
       note: z.string().optional(),
       /** Dunkle Logos im dunklen Farbschema invertieren oder weiß färben. */
       darkLogo: z.enum(['invert', 'white']).optional(),

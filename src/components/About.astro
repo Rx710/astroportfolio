@@ -5,10 +5,31 @@ const [statement, ...rest] = profile.about;
 
 <section id="about" tabindex="-1" class="about wrap" aria-labelledby="about-title">
   <h2 id="about-title">{statement}</h2>
-  <div class="prose lead">
-    {rest.map((text) => (
-      <p>{text}</p>
-    ))}
+  <div class="text">
+    <div class="prose">
+      {rest.map((text) => (
+        <p>{text}</p>
+      ))}
+    </div>
+    {profile.facts.length > 0 && (
+      <dl>
+        {profile.facts.map(({ label, value }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    {profile.links.length > 0 && (
+      <ul>
+        {profile.links.map(({ label, url }) => (
+          <li>
+            <a href={url}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
 </section>
 
@@ -16,23 +37,67 @@ const [statement, ...rest] = profile.about;
   .about {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
-    gap: clamp(32px, 4vw, 72px) 24px;
-    padding-block: var(--section);
+    gap: 28px 24px;
+    padding-block: var(--section) clamp(64px, 6vw, 104px);
   }
   h2 {
-    grid-column: 1 / -1;
-    max-width: 18em;
-    font-size: clamp(2.25rem, 0.8rem + 5.6vw, 7rem);
-    text-wrap: pretty;
+    grid-column: 1 / 8;
+    font-size: var(--h2-small);
+    line-height: 1.06;
+  }
+  .text {
+    grid-column: 8 / -1;
   }
   .prose {
-    grid-column: 6 / -1;
-    max-width: 38ch;
+    font-size: clamp(1.125rem, 1rem + 0.35vw, 1.375rem);
+  }
+
+  dl {
+    margin: 32px 0 0;
+    border-bottom: 1px solid var(--rule);
+
+    div {
+      display: grid;
+      grid-template-columns: 7.5em minmax(0, 1fr);
+      padding-block: 12px;
+      border-top: 1px solid var(--rule);
+    }
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    font-weight: 650;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: block;
+    padding-block: 10px;
+    color: var(--accent);
+    font-weight: 650;
+    text-decoration: underline 2px;
+    text-underline-offset: 6px;
+
+    &:hover {
+      text-decoration-thickness: 4px;
+    }
   }
 
   @media (max-width: 900px) {
-    .prose {
-      grid-column: 1 / -1;
+    .about {
+      display: block;
+    }
+    .text {
+      margin-top: 24px;
     }
   }
 </style>

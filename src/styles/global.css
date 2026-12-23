@@ -2,7 +2,6 @@
 
 /*
  * Farbpaare. Jedes Paar besteht aus Fläche, Schrift darauf und Zweitfarbe.
- * --name-over: Nachname im Plakat, wo er über dem schwarzen T-Shirt liegt.
  * -deep: umgekehrtes Paar für die Projektflächen im dunklen Schema.
  * --accent: Akzent auf dem neutralen Seitenhintergrund.
  */
@@ -11,7 +10,6 @@
   --field: #2340ff;
   --on-field: #ffffff;
   --pop: #ff91cd;
-  --name-over: var(--on-field);
   --logo-invert: 1;
   --field-deep: #0c1552;
   --on-deep: #c3ccff;
@@ -21,7 +19,6 @@
   --field: #ff5a2b;
   --on-field: #1c0d07;
   --pop: #ffe0ef;
-  --name-over: var(--field);
   --logo-invert: 0;
   --field-deep: #33120a;
   --on-deep: #ff9a78;
@@ -31,7 +28,6 @@
   --field: #bcb0fa;
   --on-field: #1a0f45;
   --pop: #e63e0c;
-  --name-over: var(--field);
   --logo-invert: 0;
   --field-deep: #1d1249;
   --on-deep: #cfc6ff;
@@ -41,7 +37,6 @@
   --field: #d8ed6c;
   --on-field: #12302a;
   --pop: #3f6bff;
-  --name-over: var(--field);
   --logo-invert: 0;
   --field-deep: #12302a;
   --on-deep: #d8ed6c;
@@ -51,7 +46,6 @@
   --field: #ff91cd;
   --on-field: #2b0a1d;
   --pop: #3b52ff;
-  --name-over: var(--field);
   --logo-invert: 0;
   --field-deep: #3a0d27;
   --on-deep: #ffb3dc;
@@ -81,6 +75,8 @@
   --gutter: clamp(20px, 3vw, 56px);
   --header-h: 68px;
   --section: clamp(80px, 10vw, 176px);
+  /* Überschriften der Textabschnitte. Die großen Grade bleiben Plakat, Projekten und Kontakt vorbehalten. */
+  --h2-small: clamp(2rem, 1.4rem + 2.2vw, 4rem);
 
   --display: var(--font-display), Arial, sans-serif;
   --body: var(--font-body), Arial, sans-serif;
@@ -323,10 +319,10 @@ h2 {
 }
 
 /* Dunkle Logos im dunklen Schema lesbar halten (siehe darkLogo in tools.yaml). */
-[data-dark-logo='invert'] img {
+img[data-dark-logo='invert'] {
   filter: invert(var(--dark));
 }
-[data-dark-logo='white'] img {
+img[data-dark-logo='white'] {
   filter: brightness(calc(1 - var(--dark))) invert(var(--dark));
 }
 

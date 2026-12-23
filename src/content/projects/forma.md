@@ -4,6 +4,7 @@ type: Gestaltung
 order: 2
 tools: [JavaScript, SVG, CSS]
 image: ../../assets/images/forma.jpg
+imageMobile: ../../assets/images/forma-mobile.jpg
 demo: /demos/forma.html
 source: /demos/forma.html
 palette: mandarine

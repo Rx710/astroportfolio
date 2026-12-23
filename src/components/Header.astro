@@ -18,9 +18,8 @@ const links = [
 -->
 <header class="site-header field">
   <div class="bar wrap">
-    <a class="brand" href="#top">
-      <span class="name">{profile.name}</span>
-      <span class="sr-only">, zum Seitenanfang</span>
+    <a class="brand" href="#top" aria-label={`${profile.name}, zum Seitenanfang`}>
+      {profile.name}
     </a>
 
     <nav class="nav" aria-label="Hauptnavigation">
@@ -65,6 +64,19 @@ const links = [
     z-index: 20;
   }
 
+  /* Unterhalb des Plakats trennt eine Linie die Kopfzeile von gleichfarbigen Flächen. */
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: currentColor;
+    visibility: hidden;
+  }
+  .site-header.is-detached::after {
+    visibility: visible;
+  }
+
   .bar {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -74,6 +86,7 @@ const links = [
 
   .brand {
     justify-self: start;
+    padding-block: 13px;
     font: 750 1.1875rem/1 var(--display);
     letter-spacing: -0.02em;
     white-space: nowrap;
@@ -281,6 +294,13 @@ const links = [
     },
     { rootMargin: '-50% 0px -50% 0px' },
   );
+  const header = document.querySelector<HTMLElement>('.site-header')!;
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    new IntersectionObserver(([entry]) => header.classList.toggle('is-detached', !entry.isIntersecting), {
+      rootMargin: `-${header.offsetHeight}px 0px 0px`,
+    }).observe(hero);
+  }
   for (const link of links) {
     const section = document.getElementById(link.hash.slice(1));
     if (section) observer.observe(section);
