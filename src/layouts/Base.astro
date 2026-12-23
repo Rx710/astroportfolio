@@ -1,0 +1,73 @@
+---
+import { Font, getImage } from 'astro:assets';
+import Icons from '../components/Icons.astro';
+import { profile } from '../data/profile';
+import { colorSchemeScript } from '../scripts/color-scheme-inline.mjs';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = `${profile.name} – ${profile.role.join('').replace('-', '')}`,
+  description = profile.description,
+  noindex = false,
+} = Astro.props;
+
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImage = await getImage({ src: profile.portrait, width: 1200, format: 'jpg' });
+const ogImageUrl = Astro.site ? new URL(ogImage.src, Astro.site).href : undefined;
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.jobTitle,
+  email: `mailto:${profile.email}`,
+  ...(Astro.site && { url: Astro.site.href }),
+};
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline set:html={colorSchemeScript} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {ogImageUrl && <meta property="og:image:alt" content={profile.portraitAlt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload={[{ weight: 500 }]} />
+    <Font cssVariable="--font-mono" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body id="top">
+    <Icons />
+    <a href="#work" class="skip">
+      Direkt zu den Projekten
+    </a>
+    <slot />
+    <div id="notice" class="notice" role="status"></div>
+  </body>
+</html>
