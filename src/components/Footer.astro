@@ -1,0 +1,122 @@
+---
+import CopyButton from './CopyButton.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+
+const year = new Date().getFullYear();
+---
+
+<footer id="contact" class="footer">
+  <div class="wrap">
+    <p class="mono">Kontakt</p>
+    <h2>
+      Schreib mir<span class="dot">.</span>
+    </h2>
+    <div class="contact-line">
+      <a class="email" href={`mailto:${profile.email}`}>
+        <span>{profile.email}</span> <Icon name="arrow" />
+      </a>
+      <CopyButton value={profile.email} ariaLabel="E-Mail-Adresse kopieren" class="copy-icon" />
+    </div>
+    <div class="credits">
+      <span>
+        © {year} {profile.name}
+      </span>
+      <a href="#top">
+        Nach oben <Icon name="down" class="up" />
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  /* Der Kontaktbereich ist immer dunkel; light-dark() löst hier deshalb zum dunklen Wert auf. */
+  .footer {
+    color-scheme: dark;
+    padding: clamp(64px, 7vw, 110px) 0 32px;
+    background: #121212;
+    color: #fffcf2;
+  }
+
+  h2 {
+    margin: 24px 0;
+    overflow: clip;
+    font-size: min(15.4vw, 220px);
+
+    .dot {
+      color: #4965ff;
+    }
+  }
+
+  .contact-line,
+  .email,
+  .credits,
+  .credits a {
+    display: flex;
+    align-items: center;
+  }
+
+  .contact-line {
+    gap: 20px;
+  }
+
+  .email {
+    gap: 14px;
+    font-size: clamp(16px, 2.35vw, 36px);
+    letter-spacing: -0.04em;
+
+    :global(.i) {
+      width: 1em;
+      height: 1em;
+    }
+    &:hover {
+      color: var(--accent);
+
+      :global(.i) {
+        @media (prefers-reduced-motion: no-preference) {
+          transform: translate(2px, -2px);
+        }
+      }
+    }
+  }
+
+  :global(.copy-icon) {
+    border: 1px solid #666;
+  }
+
+  .credits {
+    justify-content: space-between;
+    margin-top: clamp(54px, 7vw, 100px);
+    padding-top: 28px;
+    border-top: 1px solid #444;
+    font-size: 14px;
+
+    a {
+      gap: 10px;
+
+      &:hover {
+        color: var(--accent);
+      }
+    }
+    :global(.up) {
+      transform: rotate(180deg);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .contact-line,
+    .email {
+      gap: 8px;
+    }
+    .email {
+      font-size: 4.25vw;
+    }
+    :global(.copy-icon) {
+      width: 36px;
+      height: 36px;
+    }
+    .credits {
+      font-size: 13px;
+    }
+  }
+</style>

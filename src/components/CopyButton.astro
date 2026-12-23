@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  value: string;
+  /** Sichtbare Beschriftung. Ohne sie wird ein reiner Icon-Button mit aria-label gerendert. */
+  label?: string;
+  ariaLabel?: string;
+  class?: string;
+}
+const { value, label, ariaLabel, class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={[label ? 'copy' : 'icon', className]}
+  data-copy={value}
+  aria-label={label ? undefined : ariaLabel}
+  title={label ? undefined : ariaLabel}
+>
+  <Icon name="copy" />
+  {label && <span>{label}</span>}
+</button>
+
+<style>
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+  }
+  .copy:hover {
+    color: var(--accent);
+  }
+  .copy :global(.i) {
+    width: 18px;
+    height: 18px;
+  }
+</style>
+
+<script>
+  import '../scripts/copy';
+</script>

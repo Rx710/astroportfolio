@@ -1,0 +1,78 @@
+---
+import Icon from './Icon.astro';
+---
+
+<!--
+  Zwei Zustände: Systemschema (kein gespeicherter Wert) und das Gegenteil davon.
+  Beide Beschriftungen stehen im Markup; CSS blendet die gerade unpassende aus.
+-->
+<button class="icon theme-toggle" type="button" title="Farbschema wechseln">
+  <span class="to-dark">
+    <Icon name="moon" />
+    <span class="sr-only">Dunkles Farbschema verwenden</span>
+  </span>
+  <span class="to-light">
+    <Icon name="sun" />
+    <span class="sr-only">Helles Farbschema verwenden</span>
+  </span>
+</button>
+
+<style is:global>
+  .theme-toggle .i {
+    width: 22px;
+    height: 22px;
+  }
+  .theme-toggle:hover .i {
+    @media (prefers-reduced-motion: no-preference) {
+      transform: rotate(-25deg);
+    }
+  }
+  .theme-toggle .to-light,
+  :root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle .to-dark {
+    display: none;
+  }
+  :root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle .to-light {
+    display: contents;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-toggle {
+      .to-dark {
+        display: none;
+      }
+      .to-light {
+        display: contents;
+      }
+    }
+  }
+</style>
+
+<script>
+  const KEY = 'color-scheme';
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!;
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+  const system = () => (systemDark.matches ? 'dark' : 'light');
+  const rendered = () => (meta.content === 'dark' || meta.content === 'light' ? meta.content : system());
+  const apply = (stored: string | null) => {
+    meta.content = stored ?? 'light dark';
+  };
+
+  for (const button of document.querySelectorAll('.theme-toggle')) {
+    button.addEventListener('click', () => {
+      const target = rendered() === 'dark' ? 'light' : 'dark';
+      // Stimmt das Ziel mit dem System überein, nimmt die Person ihre Änderung zurück: nichts speichern.
+      const stored = target === system() ? null : target;
+      try {
+        if (stored) localStorage.setItem(KEY, stored);
+        else localStorage.removeItem(KEY);
+      } catch {
+        // Speichern blockiert: Das Schema gilt trotzdem für diesen Besuch.
+      }
+      apply(stored);
+    });
+  }
+
+  addEventListener('storage', (event) => {
+    if (event.key === KEY) apply(event.newValue);
+  });
+</script>
