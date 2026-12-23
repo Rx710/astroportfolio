@@ -22,11 +22,6 @@ import Icon from './Icon.astro';
     width: 22px;
     height: 22px;
   }
-  .theme-toggle:hover .i {
-    @media (prefers-reduced-motion: no-preference) {
-      transform: rotate(-25deg);
-    }
-  }
   .theme-toggle .to-light,
   :root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle .to-dark {
     display: none;

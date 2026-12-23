@@ -27,14 +27,12 @@ const { value, label, ariaLabel, class: className } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-height: 46px;
+    min-height: 52px;
+    font-weight: 600;
   }
-  .copy:hover {
-    color: var(--accent);
-  }
-  .copy :global(.i) {
-    width: 18px;
-    height: 18px;
+  .copy:hover span {
+    text-decoration: underline 2px;
+    text-underline-offset: 6px;
   }
 </style>
 

@@ -12,13 +12,13 @@ interface Props {
 }
 
 const {
-  title = `${profile.name} – ${profile.role.join('').replace('-', '')}`,
+  title = `${profile.name}, ${profile.jobTitle}`,
   description = profile.description,
   noindex = false,
 } = Astro.props;
 
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const ogImage = await getImage({ src: profile.portrait, width: 1200, format: 'jpg' });
+const ogImage = await getImage({ src: profile.shareImage, width: 1200, format: 'jpg' });
 const ogImageUrl = Astro.site ? new URL(ogImage.src, Astro.site).href : undefined;
 
 const person = {
@@ -38,8 +38,7 @@ const person = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline set:html={colorSchemeScript} />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f2" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919" />
+    <meta name="theme-color" content="#2340ff" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -53,12 +52,11 @@ const person = {
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
-    {ogImageUrl && <meta property="og:image:alt" content={profile.portraitAlt} />}
+    {ogImageUrl && <meta property="og:image:alt" content={`Startseite von ${profile.name}`} />}
     <meta name="twitter:card" content="summary_large_image" />
 
     <Font cssVariable="--font-display" preload />
-    <Font cssVariable="--font-body" preload={[{ weight: 500 }]} />
-    <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-body" preload />
 
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>

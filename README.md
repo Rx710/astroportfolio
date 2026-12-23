@@ -1,6 +1,6 @@
 # Robin Mahlstädt – Portfolio
 
-Statische Portfolio-Website mit [Astro](https://docs.astro.build) 7. Die Seite wird beim Build vollständig als HTML erzeugt; JavaScript ergänzt nur Komfortfunktionen (Farbschema, Projektansicht, Tool-Filter, Demo-Dialog, E-Mail kopieren). Ohne JavaScript bleiben alle Inhalte und Links nutzbar.
+Statische Portfolio-Website mit [Astro](https://docs.astro.build) 7. Die Seite wird beim Build vollständig als HTML erzeugt; JavaScript ergänzt nur Komfortfunktionen (Farbauswahl, Farbschema, Demo-Dialog, E-Mail kopieren). Ohne JavaScript bleiben alle Inhalte und Links nutzbar.
 
 ## Befehle
 
@@ -16,21 +16,24 @@ Vor dem Veröffentlichen `.env.example` nach `.env` kopieren und `SITE_URL` setz
 
 ## Inhalte bearbeiten
 
-| Was                                   | Wo                               |
-| ------------------------------------- | -------------------------------- |
-| Name, E-Mail, Rolle, Intro, Über mich | `src/data/profile.ts`            |
-| Porträt                               | `src/assets/images/portrait.jpg` |
-| Projekte (eine Datei pro Projekt)     | `src/content/projects/*.md`      |
-| Notizen (eine Datei pro Notiz)        | `src/content/journal/*.md`       |
-| Tools und Filtergruppen               | `src/content/tools.yaml`         |
-| Lernthemen                            | `src/content/learning.yaml`      |
-| Projektdemos                          | `public/demos/`                  |
+| Was                                   | Wo                                                 |
+| ------------------------------------- | -------------------------------------------------- |
+| Name, E-Mail, Rolle, Intro, Über mich | `src/data/profile.ts`                              |
+| Farbpaare                             | `src/data/palettes.ts` und `src/styles/global.css` |
+| Porträt                               | `src/assets/images/portrait-cutout.png`            |
+| Projekte (eine Datei pro Projekt)     | `src/content/projects/*.md`                        |
+| Notizen (eine Datei pro Notiz)        | `src/content/journal/*.md`                         |
+| Tools und ihre Gruppen                | `src/content/tools.yaml`                           |
+| Lernthemen                            | `src/content/learning.yaml`                        |
+| Projektdemos                          | `public/demos/`                                    |
 
 Die Felder sind in `src/content.config.ts` mit Zod beschrieben. Ein fehlendes Pflichtfeld oder ein falscher Bildpfad bricht den Build mit einer verständlichen Meldung ab.
 
-- **Projekte:** `demo` und `source` sind entweder ein Pfad unter `public/` (z. B. `/demos/orbit.html`) oder eine `https://`-Adresse. Lokale Demos öffnen sich im Dialog, externe in einem neuen Tab. Vorschaubilder sind auf 1370 × 945 Pixel ausgelegt und werden beim Build als AVIF, WebP und JPEG in mehreren Breiten erzeugt.
+- **Projekte:** `demo` und `source` sind entweder ein Pfad unter `public/` (z. B. `/demos/orbit.html`) oder eine `https://`-Adresse. `palette` legt die Farbe der Projektfläche fest. Lokale Demos laufen auf breiten Bildschirmen direkt in der Seite und öffnen sich sonst im Dialog, externe in einem neuen Tab. Das Vorschaubild erscheint auf schmalen Bildschirmen und bei externen Demos. Vorschaubilder sind auf 1370 × 945 Pixel ausgelegt und werden beim Build als AVIF, WebP und JPEG in mehreren Breiten erzeugt.
 - **Beispielinhalte:** Orbit, Forma und die drei Notizen tragen `sample: true` und werden als „Beispielprojekt“ bzw. „Beispielnotiz“ gekennzeichnet. Nach dem Austausch das Feld entfernen.
-- **Porträt:** Der Rahmen hat das Seitenverhältnis 0,86. Schneide neue Fotos passend zu (z. B. 1080 × 1256 Pixel) und passe `portraitAlt` an.
+- **Porträt:** `portrait-cutout.png` ist freigestellt (transparenter Hintergrund, 1080 × 1256 Pixel), damit der Vorname hinter und der Nachname vor der Person stehen kann. `portrait-mask.webp` enthält dieselbe Form und färbt den Nachnamen dort um, wo er über der Person liegt. `portrait.jpg` ist das Original dazu. Passe bei einem neuen Foto auch `portraitAlt` an.
+- **Name im Plakat:** Schriftgröße und `font-stretch` in `Hero.astro` sind auf „Robin“ und „Mahlstädt“ abgestimmt.
+- **Vorschaubild beim Teilen:** `src/assets/images/share.jpg` ist ein Bildschirmfoto des Plakats (1200 × 630 Pixel).
 - **Reihenfolge:** Projekte, Notizen, Tools und Lernthemen werden nach `order` sortiert.
 
 ## Aufbau
@@ -52,9 +55,10 @@ licenses/         Lizenzen der Schriften und Logos
 ## Technische Entscheidungen
 
 - **Farbschema:** Folgt der Systemeinstellung. Der Umschalter speichert nur eine Abweichung davon (`localStorage`, Schlüssel `color-scheme`) und setzt `<meta name="color-scheme">`. Alle Farben laufen über `light-dark()` in `src/styles/global.css`.
-- **Schriften:** Anton, DM Sans und IBM Plex Mono über die Fonts-API von Astro. Astro erzeugt `@font-face`, Preloads für Überschrift und Fließtext sowie metrisch angepasste Fallbacks gegen Layout-Verschiebungen.
+- **Farbpaare:** Fläche, Schrift und Zweitfarbe hängen an `[data-palette]`. Die Auswahl im Hero gilt für die ganze Seite und bleibt in `localStorage` (Schlüssel `palette`).
+- **Schriften:** Anybody (mit Breitenachse) und Atkinson Hyperlegible Next als variable Schriften über die Fonts-API von Astro. Astro erzeugt `@font-face`, Preloads sowie metrisch angepasste Fallbacks gegen Layout-Verschiebungen.
 - **Bilder:** `<Picture>` aus `astro:assets`. Das Porträt lädt mit hoher Priorität, die Projektbilder lazy.
-- **Interaktion ohne Bibliotheken:** Natives `<dialog>` für die Demos (schließt per Escape, Klick daneben und Schließen-Button), `popover` für das mobile Menü, `<details>` für die Notizen, View Transitions für Projektansicht und Tool-Filter, Scroll-Driven Animations für die Grafik im Lernbereich. Bei reduzierter Bewegung bleibt die Seite statisch.
+- **Interaktion ohne Bibliotheken:** Natives `<dialog>` für die Demos (schließt per Escape, Klick daneben und Schließen-Button), `popover` für das mobile Menü, `<details>` für die Notizen, eine View Transition für den Farbwechsel, Scroll-Driven Animations für die Grafik im Lernbereich. Bei reduzierter Bewegung bleibt die Seite statisch.
 - **Sicherheit:** Astro erzeugt eine Content Security Policy mit Hashes für alle Skripte und Styles. Das kleine Inline-Skript gegen das Aufblitzen des falschen Farbschemas liegt in `src/scripts/color-scheme-inline.mjs`; sein Hash wird in `astro.config.mjs` berechnet. Die CSP greift nur im Build (`npm run preview`), nicht im Dev-Server.
 
 ## Veröffentlichen
@@ -63,5 +67,6 @@ licenses/         Lizenzen der Schriften und Logos
 
 ## Lizenzen
 
-Anton, DM Sans und IBM Plex Mono stehen unter der SIL Open Font License, die Logos stammen von [Devicon](https://devicon.dev/) (MIT) und [Simple Icons](https://simpleicons.org/). Die Lizenztexte liegen in `licenses/`. Alle Marken gehören ihren jeweiligen Inhabern.
+Anybody und Atkinson Hyperlegible Next stehen unter der SIL Open Font License, die Logos stammen von [Devicon](https://devicon.dev/) (MIT) und [Simple Icons](https://simpleicons.org/). Die Lizenztexte liegen in `licenses/`. Alle Marken gehören ihren jeweiligen Inhabern.
+
 # astroportfolio

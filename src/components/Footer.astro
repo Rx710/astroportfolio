@@ -1,122 +1,80 @@
 ---
 import CopyButton from './CopyButton.astro';
-import Icon from './Icon.astro';
 import { profile } from '../data/profile';
 
 const year = new Date().getFullYear();
 ---
 
-<footer id="contact" class="footer">
-  <div class="wrap">
-    <p class="mono">Kontakt</p>
-    <h2>
-      Schreib mir<span class="dot">.</span>
-    </h2>
-    <div class="contact-line">
-      <a class="email" href={`mailto:${profile.email}`}>
-        <span>{profile.email}</span> <Icon name="arrow" />
-      </a>
-      <CopyButton value={profile.email} ariaLabel="E-Mail-Adresse kopieren" class="copy-icon" />
-    </div>
-    <div class="credits">
-      <span>
-        © {year} {profile.name}
-      </span>
-      <a href="#top">
-        Nach oben <Icon name="down" class="up" />
-      </a>
-    </div>
+<footer id="contact" class="footer field wrap">
+  <h2>Schreib mir</h2>
+
+  <div class="contact">
+    <a class="email" href={`mailto:${profile.email}`}>
+      {profile.email}
+    </a>
+    <CopyButton value={profile.email} label="E-Mail kopieren" />
+  </div>
+
+  <div class="credits">
+    <span>
+      © {year} {profile.name}
+    </span>
+    <a href="#top">Nach oben</a>
   </div>
 </footer>
 
 <style>
-  /* Der Kontaktbereich ist immer dunkel; light-dark() löst hier deshalb zum dunklen Wert auf. */
   .footer {
-    color-scheme: dark;
-    padding: clamp(64px, 7vw, 110px) 0 32px;
-    background: #121212;
-    color: #fffcf2;
+    padding-block: clamp(88px, 11vw, 200px) 28px;
+    overflow: clip;
   }
 
   h2 {
-    margin: 24px 0;
-    overflow: clip;
-    font-size: min(15.4vw, 220px);
-
-    .dot {
-      color: #4965ff;
-    }
+    margin-left: -0.05em;
+    font-size: 13.6vw;
+    font-weight: 850;
+    line-height: 0.86;
   }
 
-  .contact-line,
-  .email,
-  .credits,
-  .credits a {
+  .contact {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-  }
-
-  .contact-line {
-    gap: 20px;
+    gap: 16px 36px;
+    margin-top: clamp(48px, 6vw, 112px);
   }
 
   .email {
-    gap: 14px;
-    font-size: clamp(16px, 2.35vw, 36px);
-    letter-spacing: -0.04em;
+    font: 700 clamp(1.25rem, 0.6rem + 2.7vw, 3.5rem) / 1.2 var(--display);
+    font-stretch: 90%;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    text-decoration: underline 0.07em;
+    text-underline-offset: 0.2em;
 
-    :global(.i) {
-      width: 1em;
-      height: 1em;
-    }
     &:hover {
-      color: var(--accent);
-
-      :global(.i) {
-        @media (prefers-reduced-motion: no-preference) {
-          transform: translate(2px, -2px);
-        }
-      }
+      text-decoration-thickness: 0.14em;
     }
-  }
-
-  :global(.copy-icon) {
-    border: 1px solid #666;
   }
 
   .credits {
+    display: flex;
     justify-content: space-between;
-    margin-top: clamp(54px, 7vw, 100px);
-    padding-top: 28px;
-    border-top: 1px solid #444;
-    font-size: 14px;
+    gap: 24px;
+    margin-top: clamp(56px, 6vw, 104px);
+    padding-top: 22px;
+    border-top: 3px solid currentColor;
+    font-weight: 600;
 
-    a {
-      gap: 10px;
-
-      &:hover {
-        color: var(--accent);
-      }
-    }
-    :global(.up) {
-      transform: rotate(180deg);
+    a:hover {
+      text-decoration: underline 2px;
+      text-underline-offset: 6px;
     }
   }
 
-  @media (max-width: 760px) {
-    .contact-line,
-    .email {
-      gap: 8px;
-    }
-    .email {
-      font-size: 4.25vw;
-    }
-    :global(.copy-icon) {
-      width: 36px;
-      height: 36px;
-    }
-    .credits {
-      font-size: 13px;
+  @media (max-width: 900px) {
+    h2 {
+      font-size: 19.5vw;
     }
   }
 </style>

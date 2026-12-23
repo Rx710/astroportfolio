@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { palettes } from './data/palettes';
 
 /** Lokale Datei unter public/ (z. B. /demos/orbit.html) oder eine HTTPS-Adresse. */
 const link = z.string().refine((value) => value.startsWith('/') || value.startsWith('https://'), {
@@ -18,6 +19,8 @@ const projects = defineCollection({
       /** Vorschaubild, ausgelegt auf 1370 × 945 Pixel. */
       image: image(),
       demo: link,
+      /** Farbpaar der Projektfläche. */
+      palette: z.enum(palettes),
       source: link.optional(),
       /** Markiert Beispielinhalte, bis eigene Projekte eingetragen sind. */
       sample: z.boolean().default(false),

@@ -9,22 +9,20 @@ import { colorSchemeScript } from './src/scripts/color-scheme-inline.mjs';
 // Ohne SITE_URL entstehen keine Canonical-Links, keine Sitemap und keine absolute OG-Bild-URL.
 const { SITE_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
 
-/** @typedef {{ src: [string]; weight: number; style: 'normal' }} Variant */
-
 /**
- * Schriften liegen als WOFF2 (Latin-Subset) in src/assets/fonts. Astro erzeugt daraus @font-face,
+ * Variable Schriften als WOFF2 (Latin-Subset) in src/assets/fonts. Astro erzeugt daraus @font-face,
  * Preload-Links und metrisch angepasste Fallbacks gegen Layout-Verschiebungen.
- * @param {{ name: string; cssVariable: `--${string}`; fallbacks: string[]; files: [file: string, weight: number][] }} family
+ * @param {{ name: string; cssVariable: `--${string}`; file: string; weight: string; stretch?: string }} family
  */
-const localFont = ({ name, cssVariable, fallbacks, files }) => ({
+const localFont = ({ name, cssVariable, file, weight, stretch }) => ({
   provider: fontProviders.local(),
   name,
   cssVariable,
-  fallbacks,
+  fallbacks: ['Arial', 'sans-serif'],
   options: {
-    variants: /** @type {[Variant, ...Variant[]]} */ (
-      files.map(([file, weight]) => ({ src: [`./src/assets/fonts/${file}.woff2`], weight, style: 'normal' }))
-    ),
+    variants: /** @type {[{ src: [string]; weight: string; style: 'normal'; stretch?: string }]} */ ([
+      { src: [`./src/assets/fonts/${file}.woff2`], weight, style: 'normal', ...(stretch && { stretch }) },
+    ]),
   },
 });
 
@@ -36,31 +34,22 @@ export default defineConfig({
   integrations: SITE_URL ? [sitemap()] : [],
   fonts: [
     localFont({
-      name: 'Anton',
+      name: 'Anybody',
       cssVariable: '--font-display',
-      fallbacks: ['Impact', 'sans-serif'],
-      files: [['anton-400', 400]],
+      file: 'anybody-variable',
+      weight: '100 900',
+      stretch: '50% 150%',
     }),
     localFont({
-      name: 'DM Sans',
+      name: 'Atkinson Hyperlegible Next',
       cssVariable: '--font-body',
-      fallbacks: ['Arial', 'sans-serif'],
-      files: [
-        ['dmsans-400', 400],
-        ['dmsans-500', 500],
-        ['dmsans-700', 700],
-      ],
-    }),
-    localFont({
-      name: 'IBM Plex Mono',
-      cssVariable: '--font-mono',
-      fallbacks: ['ui-monospace', 'monospace'],
-      files: [['ibmplexmono-400', 400]],
+      file: 'atkinson-next-variable',
+      weight: '200 800',
     }),
   ],
   security: {
     csp: {
-      // Astro hasht seine eigenen Skripte und Styles. Das Inline-Skript für das Farbschema kommt hier dazu.
+      // Astro hasht seine eigenen Skripte und Styles. Das Inline-Skript für Farbschema und Farbpaar kommt hier dazu.
       scriptDirective: {
         hashes: [`sha256-${createHash('sha256').update(colorSchemeScript).digest('base64')}`],
       },

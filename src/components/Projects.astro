@@ -6,318 +6,215 @@ import Icon from './Icon.astro';
 const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const projects = await Promise.all(entries.map(async (entry) => ({ ...entry, ...(await render(entry)) })));
 const isExternal = (url: string) => url.startsWith('https://');
+const list = new Intl.ListFormat('de', { type: 'conjunction' });
 ---
 
-<section class="work section wrap" id="work" tabindex="-1" aria-labelledby="work-title">
-  <div class="section-title">
-    <h2 id="work-title">
-      Meine Projekte<sup>({String(projects.length).padStart(2, '0')})</sup>
-    </h2>
-    <div class="views" role="group" aria-label="Projektansicht" hidden>
-      <button
-        type="button"
-        class="icon"
-        data-view="rows"
-        aria-pressed="true"
-        aria-label="Projekte als Liste anzeigen"
-        title="Liste"
-      >
-        <Icon name="rows" />
-      </button>
-      <button
-        type="button"
-        class="icon"
-        data-view="grid"
-        aria-pressed="false"
-        aria-label="Projekte als Raster anzeigen"
-        title="Raster"
-      >
-        <Icon name="grid" />
-      </button>
-    </div>
+<section id="work" tabindex="-1" aria-labelledby="work-title">
+  <div class="opening wrap">
+    <h2 id="work-title">Projekte zum Ausprobieren</h2>
+    <p class="lead inline-hint">Die Demos laufen direkt hier auf der Seite. Klick dich durch.</p>
+    <p class="lead dialog-hint">Tippe auf ein Bild, um die Demo zu öffnen.</p>
   </div>
 
-  <div class="projects" id="projects">
-    {projects.map(({ data, Content }) => {
-      const external = isExternal(data.demo);
-      const previewLabel = `Demo von ${data.title} öffnen`;
-      return (
-        <article class="project">
-          {external ? (
-            <a
-              class="preview"
-              href={data.demo}
-              target="_blank"
-              rel="noopener"
-              aria-label={`${previewLabel} (neuer Tab)`}
-            >
-              <Picture
-                src={data.image}
-                alt=""
-                formats={['avif', 'webp']}
-                widths={[480, 800, 1100, 1370]}
-                sizes="(max-width: 760px) 89vw, (max-width: 1000px) 44vw, 50vw"
-              />
-              <span class="icon corner">
-                <Icon name="arrow" />
-              </span>
-            </a>
-          ) : (
-            <button
-              class="preview"
-              type="button"
-              data-demo={data.demo}
-              data-title={data.title}
-              aria-label={previewLabel}
-            >
-              <Picture
-                src={data.image}
-                alt=""
-                formats={['avif', 'webp']}
-                widths={[480, 800, 1100, 1370]}
-                sizes="(max-width: 760px) 89vw, (max-width: 1000px) 44vw, 50vw"
-              />
-              <span class="icon corner">
-                <Icon name="arrow" />
-              </span>
-            </button>
-          )}
-          <div class="copy">
-            <p class="mono label">
-              {data.sample && 'Beispielprojekt / '}
-              {data.type}
-            </p>
-            <h3>{data.title}</h3>
-            <div class="prose">
-              <Content />
-            </div>
-            <ul class="tags" aria-label="Technologien">
-              {data.tools.map((tool) => (
-                <li>{tool}</li>
-              ))}
-            </ul>
-            <div class="links">
-              {external ? (
-                <a href={data.demo} target="_blank" rel="noopener">
-                  Demo öffnen <Icon name="arrow" />
+  {projects.map(({ id, data, Content }) => {
+    const external = isExternal(data.demo);
+    return (
+      <article class="project sheet wrap" data-palette={data.palette} aria-labelledby={`project-${id}`}>
+        <h3 id={`project-${id}`}>{data.title}</h3>
+        <div class="about">
+          <div class="prose">
+            <Content />
+          </div>
+          <p class="facts">
+            {data.sample ? `Beispielprojekt, ${data.type}` : data.type}. Gebaut mit {list.format(data.tools)}.
+          </p>
+          <div class="links">
+            {external ? (
+              <a class="button button-solid" href={data.demo} target="_blank" rel="noopener">
+                Demo öffnen <Icon name="arrow" />
+                <span class="sr-only">(neuer Tab)</span>
+              </a>
+            ) : (
+              <button type="button" class="button button-solid" data-demo={data.demo} data-title={data.title}>
+                <span>
+                  Demo <span class="wide">groß </span>öffnen
+                </span>
+              </button>
+            )}
+            {data.source &&
+              (isExternal(data.source) ? (
+                <a class="text-link" href={data.source} target="_blank" rel="noopener">
+                  Zum Quellcode
                   <span class="sr-only">(neuer Tab)</span>
                 </a>
               ) : (
-                <button type="button" class="accent" data-demo={data.demo} data-title={data.title}>
-                  Demo starten
-                </button>
-              )}
-              {data.source &&
-                (isExternal(data.source) ? (
-                  <a href={data.source} target="_blank" rel="noopener">
-                    Zum Quellcode <Icon name="arrow" />
-                    <span class="sr-only">(neuer Tab)</span>
-                  </a>
-                ) : (
-                  <a href={data.source} download>
-                    Code herunterladen <Icon name="down" />
-                  </a>
-                ))}
-            </div>
+                <a class="text-link" href={data.source} download>
+                  Code herunterladen
+                </a>
+              ))}
           </div>
-        </article>
-      );
-    })}
-  </div>
+        </div>
+
+        {!external && (
+          <>
+            <a class="skip-demo" href={`#after-${id}`}>
+              Demo überspringen
+            </a>
+            <iframe class="live" src={data.demo} title={`Demo von ${data.title}`} loading="lazy" />
+            <span id={`after-${id}`} class="after" tabindex="-1" />
+          </>
+        )}
+        {external ? (
+          <a class="preview always" href={data.demo} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <Picture src={data.image} alt="" formats={['avif', 'webp']} widths={[480, 800, 1100, 1370]} sizes="94vw" />
+          </a>
+        ) : (
+          <button
+            type="button"
+            class="preview"
+            data-demo={data.demo}
+            data-title={data.title}
+            aria-label={`Demo von ${data.title} öffnen`}
+          >
+            <Picture src={data.image} alt="" formats={['avif', 'webp']} widths={[480, 800, 1100, 1370]} sizes="94vw" />
+          </button>
+        )}
+      </article>
+    );
+  })}
 </section>
 
 <style>
-  .views {
-    display: flex;
-    gap: 5px;
-
-    &[hidden] {
-      display: none;
-    }
-    button {
-      border-radius: 8px;
-      color: var(--muted);
-    }
-    button[aria-pressed='true'] {
-      background: var(--ink);
-      color: var(--paper);
-    }
-  }
-
-  .projects {
+  .opening {
     display: grid;
-    gap: clamp(52px, 6vw, 100px);
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    align-items: end;
+    padding-block: var(--section) clamp(48px, 5vw, 88px);
+  }
+  h2 {
+    grid-column: 1 / 9;
+  }
+  .opening .lead {
+    grid-column: 9 / -1;
+    padding-bottom: 0.3em;
+    color: var(--muted);
+  }
+  .dialog-hint {
+    display: none;
   }
 
   .project {
     display: grid;
-    grid-template-columns: 56% 37%;
-    gap: 7%;
-    align-items: center;
-
-    &:nth-child(even) {
-      grid-template-columns: 37% 56%;
-
-      .preview {
-        grid-column: 2;
-        grid-row: 1;
-      }
-    }
-  }
-
-  /* Jedes Element bekommt einen eigenen Übergang beim Wechsel zwischen Liste und Raster. */
-  .preview,
-  .copy {
-    view-transition-name: match-element;
-    view-transition-class: project;
-  }
-
-  .preview {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 1.45;
-    overflow: hidden;
-    border-radius: 12px;
-    background: #a9b5fd;
-
-    :global(img) {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-
-      @media (prefers-reduced-motion: no-preference) {
-        transition: transform 0.5s ease;
-      }
-    }
-    &:hover :global(img) {
-      @media (prefers-reduced-motion: no-preference) {
-        transform: scale(1.035);
-      }
-    }
-  }
-
-  .corner {
-    position: absolute;
-    top: 18px;
-    right: 18px;
-    background: white;
-    color: #0b0b0b;
-
-    .preview:hover & {
-      background: var(--blue);
-      color: white;
-    }
-  }
-
-  .label {
-    color: var(--muted);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(28px, 3vw, 56px) 24px;
+    align-items: end;
+    padding-block: clamp(36px, 4.5vw, 80px) var(--gutter);
   }
 
   h3 {
-    margin: 14px 0;
-    font-size: clamp(36px, 3.8vw, 60px);
-    line-height: 1.1;
-    letter-spacing: -0.065em;
+    margin-left: -0.05em;
+    font-size: 14.4vw;
+    font-stretch: 100%;
+    font-weight: 850;
+    line-height: 0.76;
+    padding-bottom: 0.05em;
+  }
+
+  .prose {
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+    line-height: 1.4;
+  }
+  .facts {
+    margin-top: 0.9em;
+    max-width: 48ch;
   }
 
   .links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 24px;
-    margin-top: 28px;
+    gap: 12px 26px;
+    margin-top: 26px;
+  }
+  .text-link {
+    padding-block: 10px;
+    font-weight: 600;
+    text-decoration: underline 2px;
+    text-underline-offset: 6px;
 
-    :is(a, button) {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--rule);
-
-      &:hover {
-        color: var(--accent);
-      }
-    }
-    .accent {
-      color: var(--accent);
-    }
-    :global(.i) {
-      width: 17px;
-      height: 17px;
+    &:hover {
+      text-decoration-thickness: 4px;
     }
   }
 
-  .projects.grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 30px;
+  .live,
+  .preview {
+    grid-column: 1 / -1;
+    width: 100%;
+    border: 0;
+    border-radius: 14px;
+  }
+  .live {
+    height: clamp(680px, 50vw, 860px);
+    background: #13141a;
+  }
+  .preview {
+    display: none;
+    overflow: hidden;
 
-    .project {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 28px;
+    &.always {
+      display: block;
     }
   }
-
-  @media (max-width: 1000px) {
-    .project,
-    .project:nth-child(even) {
-      grid-template-columns: 1fr 1fr;
-      gap: 5%;
-    }
+  .preview :global(img) {
+    width: 100%;
   }
 
-  @media (max-width: 760px) {
-    .views,
-    .views:not([hidden]) {
+  /* Tastatur: An der eingebetteten Demo vorbei zum nächsten Inhalt springen. */
+  .skip-demo {
+    grid-column: 1 / -1;
+    justify-self: start;
+    font-weight: 600;
+
+    &:not(:focus-visible) {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+  .after {
+    position: absolute;
+    outline: none;
+  }
+
+  /* Schmale Ansicht: Bild statt eingebetteter Demo, damit das Scrollen nicht in der Demo hängen bleibt. */
+  @media (max-width: 900px), (pointer: coarse) {
+    .live,
+    .skip-demo,
+    .inline-hint,
+    .wide {
       display: none;
     }
-    .projects.grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 52px;
+    .dialog-hint,
+    .preview {
+      display: block;
     }
-    .project,
-    .project:nth-child(even),
-    .projects.grid .project {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 24px;
+  }
+
+  @media (max-width: 900px) {
+    .opening {
+      display: block;
     }
-    .links {
-      gap: 16px;
-      margin-top: 22px;
-      font-size: 15px;
+    .opening .lead {
+      margin-top: 20px;
+      padding: 0;
+    }
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 36px 28px;
+    }
+    h3 {
+      font-size: 24.5vw;
     }
   }
 </style>
-
-<style is:global>
-  ::view-transition-group(.project) {
-    animation-duration: 0.56s;
-    animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
-  }
-</style>
-
-<script>
-  const list = document.querySelector<HTMLElement>('#projects')!;
-  const group = document.querySelector<HTMLElement>('.views')!;
-  const buttons = group.querySelectorAll<HTMLButtonElement>('[data-view]');
-
-  // Die Umschaltung funktioniert nur mit JavaScript, deshalb erscheint sie erst jetzt.
-  group.hidden = false;
-
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      if (button.getAttribute('aria-pressed') === 'true') return;
-      const update = () => {
-        list.classList.toggle('grid', button.dataset.view === 'grid');
-        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
-      };
-      if (document.startViewTransition) document.startViewTransition(update);
-      else update();
-    });
-  }
-</script>

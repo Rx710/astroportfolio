@@ -1,0 +1,150 @@
+---
+/** Farbauswahl unter dem Plakat. Die Farbe gilt für die ganze Seite und bleibt gespeichert. */
+import { palettes, paletteName } from '../data/palettes';
+---
+
+<form class="controls" autocomplete="off">
+  <fieldset>
+    <legend class="sr-only">Farbe der Seite</legend>
+    {palettes.map((id, index) => (
+      <label class="swatch" data-palette={id}>
+        <input class="sr-only" type="radio" name="palette" value={id} checked={index === 0} />
+        <span class="color" />
+        <span class="label">{paletteName(id)}</span>
+      </label>
+    ))}
+  </fieldset>
+</form>
+
+<style>
+  .controls {
+    z-index: 4;
+    grid-area: 2 / 1;
+    margin-inline: var(--gutter);
+    border-top: 3px solid currentColor;
+
+    @media (scripting: none) {
+      visibility: hidden;
+    }
+  }
+
+  fieldset {
+    /* Schriftfarbe der aktuellen Fläche; in den Farbfeldern selbst gilt deren eigenes Paar. */
+    --mark: var(--on-field);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .swatch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover .label {
+      text-decoration: underline 2px;
+      text-underline-offset: 6px;
+    }
+    &:has(:focus-visible) {
+      outline: 3px solid var(--mark);
+      outline-offset: 4px;
+    }
+  }
+
+  .color {
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--mark);
+    border-radius: 50%;
+    background: var(--field);
+  }
+
+  /* Auswahl: Häkchen im Farbfeld und kräftigere Schrift, nicht nur eine andere Farbe. */
+  .swatch:has(:checked) {
+    font-weight: 800;
+
+    .color {
+      display: grid;
+      place-items: center;
+
+      &::after {
+        content: '';
+        width: 7px;
+        height: 13px;
+        margin-top: -3px;
+        border: solid var(--on-field);
+        border-width: 0 3px 3px 0;
+        rotate: 45deg;
+      }
+    }
+  }
+
+  @media (max-width: 900px) {
+    .controls {
+      padding-block: 18px 26px;
+      background: var(--field);
+    }
+    .swatch {
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.875rem;
+    }
+    .color {
+      width: 44px;
+      height: 44px;
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.controls')!;
+  const root = document.documentElement;
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+  // Die Browserleiste übernimmt die Farbe der Kopfzeile.
+  const syncThemeColor = () => {
+    themeColor.content = getComputedStyle(root).getPropertyValue('--field').trim();
+  };
+
+  const stored = form.querySelector<HTMLInputElement>(`[value="${root.dataset.palette ?? ''}"]`);
+  if (stored) {
+    stored.checked = true;
+    syncThemeColor();
+  }
+
+  form.addEventListener('change', (event) => {
+    const input = event.target as HTMLInputElement;
+    const update = () => {
+      root.dataset.palette = input.value;
+      syncThemeColor();
+    };
+    try {
+      localStorage.setItem('palette', input.value);
+    } catch {
+      // Speichern blockiert: Die Farbe gilt trotzdem für diesen Besuch.
+    }
+    if (!document.startViewTransition || !motion.matches) return update();
+
+    // Die neue Farbe breitet sich als Kreis vom gewählten Farbfeld aus.
+    const rect = input.parentElement!.querySelector('.color')!.getBoundingClientRect();
+    const at = `${rect.left + rect.width / 2}px ${rect.top + rect.height / 2}px`;
+    document
+      .startViewTransition(update)
+      .ready.then(() =>
+        root.animate(
+          { clipPath: [`circle(0 at ${at})`, `circle(150vmax at ${at})`] },
+          { duration: 700, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+        ),
+      )
+      // Bei schnellem Umschalten bricht der Browser den laufenden Übergang ab; die Farbe stimmt trotzdem.
+      .catch(() => {});
+  });
+  form.addEventListener('submit', (event) => event.preventDefault());
+</script>

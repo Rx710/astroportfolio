@@ -1,4 +1,5 @@
-import portrait from '../assets/images/portrait.jpg';
+import portrait from '../assets/images/portrait-cutout.png';
+import shareImage from '../assets/images/share.jpg';
 
 /**
  * Persönliche Angaben. Projekte, Notizen, Tools und Lernthemen liegen in src/content/.
@@ -7,18 +8,19 @@ import portrait from '../assets/images/portrait.jpg';
 export const profile = {
   name: 'Robin Mahlstädt',
   firstName: 'Robin',
+  lastName: 'Mahlstädt',
   email: 'robin.mahlstaedt@outlook.de',
-  /** Zwei Zeilen der Berufsbezeichnung im Hero. */
-  role: ['Software-', 'entwickler'],
   jobTitle: 'Junior-Softwareentwickler',
-  /** Kurzer Verfügbarkeitshinweis über der Überschrift. Bei leerem Text entfällt er. */
+  /** Kurzer Verfügbarkeitshinweis unter der Einleitung. Bei leerem Text entfällt er. */
   status: '',
-  introduction: 'Als Junior‑Entwickler baue ich Web‑Apps – von der Datenbank bis zur Benutzeroberfläche.',
+  introduction: 'Ich baue Web‑Apps, von der Datenbank bis zur Benutzeroberfläche.',
   description:
     'Robin Mahlstädt, Junior-Softwareentwickler. Entdecke meine Webprojekte, probiere die Demos aus und lies meine Notizen zur Entwicklung.',
-  /** Ausschnitt im Seitenverhältnis 0,86 (z. B. 1080 × 1256 Pixel). */
+  /** Freigestelltes PNG mit transparentem Hintergrund, 1080 × 1256 Pixel. */
   portrait,
-  portraitAlt: 'Schwarz-Weiß-Porträt von Robin Mahlstädt in einem schwarzen T-Shirt vor hellem Hintergrund',
+  portraitAlt: 'Schwarz-Weiß-Porträt von Robin Mahlstädt in einem schwarzen T-Shirt',
+  /** Vorschaubild beim Teilen der Seite, 1200 × 630 Pixel. */
+  shareImage,
   about: [
     'Die besten Ideen für kleine Tools kommen mir, wenn mich im Alltag etwas nervt.',
     'Meist fange ich mit einer Skizze an und baue dann die kleinste Version, die ich selbst nutzen kann. Gerade tüftle ich daran, wie Web-Apps schnell reagieren, auch offline funktionieren und sich mit der Tastatur bedienen lassen.',

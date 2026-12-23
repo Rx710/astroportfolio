@@ -5,19 +5,17 @@ const entries = (await getCollection('journal')).sort((a, b) => a.data.order - b
 const notes = await Promise.all(entries.map(async (entry) => ({ ...entry, ...(await render(entry)) })));
 ---
 
-<section id="journal" tabindex="-1" class="split wrap" aria-labelledby="journal-title">
-  <h2 id="journal-title">
-    Notizen<span class="dot">.</span>
-  </h2>
+<section id="journal" tabindex="-1" class="journal wrap" aria-labelledby="journal-title">
+  <h2 id="journal-title">Notizen</h2>
   <div class="notes">
     {notes.map(({ data, Content }) => (
       <details>
         <summary>
-          <span class="mono topic">
-            {data.sample && 'Beispielnotiz / '}
-            {data.topic}
-          </span>
-          <span>{data.title}</span>
+          <span class="title">{data.title}</span>
+          <span class="topic">{data.sample ? `Beispielnotiz, ${data.topic}` : data.topic}</span>
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 3v26M3 16h26" />
+          </svg>
         </summary>
         <div class="prose">
           <Content />
@@ -28,40 +26,30 @@ const notes = await Promise.all(entries.map(async (entry) => ({ ...entry, ...(aw
 </section>
 
 <style>
-  #journal {
-    padding-bottom: clamp(72px, 7vw, 114px);
+  .journal {
+    padding-block: var(--section);
+  }
+
+  .notes {
+    margin-top: clamp(36px, 4vw, 72px);
+    border-bottom: 1px solid var(--rule);
   }
 
   details {
-    padding: 24px 0;
-    border-bottom: 1px solid var(--rule);
-
-    &:first-child {
-      padding-top: 0;
-    }
+    border-top: 1px solid var(--rule);
   }
 
   summary {
     display: grid;
-    grid-template-columns: 1fr 30px;
-    gap: 10px 24px;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 3fr) 48px;
+    gap: 8px 24px;
     align-items: center;
+    padding-block: clamp(22px, 2.2vw, 40px);
     cursor: pointer;
     list-style: none;
-    font-size: clamp(22px, 2vw, 32px);
-    line-height: 1.22;
-    letter-spacing: -0.04em;
 
     &::-webkit-details-marker {
       display: none;
-    }
-    &::after {
-      content: '+';
-      justify-self: end;
-      font: 400 32px var(--body);
-    }
-    details[open] > &::after {
-      content: '−';
     }
     &:hover,
     details[open] > & {
@@ -69,13 +57,35 @@ const notes = await Promise.all(entries.map(async (entry) => ({ ...entry, ...(aw
     }
   }
 
+  .title {
+    font: 700 clamp(1.5rem, 1rem + 1.7vw, 2.75rem) / 1.1 var(--display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
   .topic {
-    grid-column: 1 / -1;
     color: var(--muted);
   }
 
+  /* Plus dreht sich beim Öffnen zum Kreuz. */
+  .mark {
+    justify-self: end;
+    width: 32px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: rotate 0.35s var(--ease-out);
+    }
+    details[open] & {
+      rotate: 45deg;
+    }
+  }
+
   .prose {
-    padding-top: 20px;
+    padding: 4px 0 clamp(32px, 3.4vw, 60px);
+    font-size: clamp(1.125rem, 1rem + 0.3vw, 1.3125rem);
   }
 
   /* Auf- und Zuklappen animieren, wo der Browser zu auto-Höhen interpolieren kann. */
@@ -96,9 +106,20 @@ const notes = await Promise.all(entries.map(async (entry) => ({ ...entry, ...(aw
     }
   }
 
-  @media (max-width: 760px) {
-    #journal {
-      padding: 40px 0 56px;
+  @media (max-width: 900px) {
+    .title {
+      text-wrap: pretty;
+    }
+    summary {
+      grid-template-columns: minmax(0, 1fr) 40px;
+    }
+    .topic {
+      grid-row: 2;
+    }
+    .mark {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      width: 28px;
     }
   }
 </style>

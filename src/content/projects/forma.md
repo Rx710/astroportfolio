@@ -6,6 +6,7 @@ tools: [JavaScript, SVG, CSS]
 image: ../../assets/images/forma.jpg
 demo: /demos/forma.html
 source: /demos/forma.html
+palette: mandarine
 sample: true
 ---
 

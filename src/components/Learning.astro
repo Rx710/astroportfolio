@@ -5,267 +5,178 @@ import Icon from './Icon.astro';
 const topics = (await getCollection('learning')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<section id="learning" tabindex="-1" class="learning" aria-labelledby="learning-title">
-  <div class="wrap split inner">
-    <div class="blueprint">
-      <h2 id="learning-title">Das lerne ich.</h2>
-      <svg
-        viewBox="0 0 310 204"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <g opacity=".6" stroke-dasharray="4 5">
-          <path d="M11 92 194 0M11 110l184 92M104 0l186 93M104 201l186-93"></path>
-          <path d="M54 52v98m192-98v98m-96-122v168"></path>
+<section id="learning" tabindex="-1" class="learning field wrap" aria-labelledby="learning-title">
+  <div class="blueprint">
+    <h2 id="learning-title">Das lerne ich</h2>
+    <svg
+      viewBox="0 0 310 204"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <g opacity=".6" stroke-dasharray="4 5">
+        <path d="M11 92 194 0M11 110l184 92M104 0l186 93M104 201l186-93"></path>
+        <path d="M54 52v98m192-98v98m-96-122v168"></path>
+      </g>
+      <path
+        class="layer layer-1"
+        d="m54 142 96 48 96-48v-9l-96-48-96 48zm0-9 96 48 96-48m-96 48v9"
+        fill="var(--field)"
+      ></path>
+      <path
+        class="layer layer-2"
+        d="m54 105 96 48 96-48v-9l-96-48-96 48zm0-9 96 48 96-48m-96 48v9"
+        fill="var(--field)"
+      ></path>
+      <g class="layer layer-3">
+        <path d="m54 68 96 48 96-48v-9l-96-48-96 48zm0-9 96 48 96-48m-96 48v9" fill="var(--field)"></path>
+        <g transform="translate(150 59) scale(1 .5) rotate(12)" stroke-width="10">
+          <path d="M-46 0h92M0-46v92M-32-32l64 64m0-64-64 64"></path>
         </g>
-        <path
-          class="layer layer-1"
-          d="m54 142 96 48 96-48v-9l-96-48-96 48zm0-9 96 48 96-48m-96 48v9"
-          fill="var(--sheet)"
-        ></path>
-        <path
-          class="layer layer-2"
-          d="m54 105 96 48 96-48v-9l-96-48-96 48zm0-9 96 48 96-48m-96 48v9"
-          fill="var(--sheet)"
-        ></path>
-        <g class="layer layer-3">
-          <path d="m54 68 96 48 96-48v-9l-96-48-96 48zm0-9 96 48 96-48m-96 48v9" fill="var(--sheet)"></path>
-          <g transform="translate(150 59) scale(1 .5) rotate(12)" stroke-width="10">
-            <path d="M-46 0h92M0-46v92M-32-32l64 64m0-64-64 64"></path>
-          </g>
-        </g>
-        <path d="M18 45h16m-8-8v16m233 98h16m-8-8v16M261 26h12m-6-6v12"></path>
-      </svg>
-    </div>
-
-    <ul class="topics" aria-label="Aktuelle Lernthemen und Lernmaterialien">
-      {topics.map(({ id, data }) => (
-        <li>
-          <a
-            href={data.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Lernmaterial für ${data.name} (öffnet sich in einem neuen Tab)`}
-            aria-describedby={`focus-${id}`}
-          >
-            <img
-              src={data.logo.src}
-              alt=""
-              width="64"
-              height="64"
-              loading="lazy"
-              decoding="async"
-              class:list={['logo', { wide: data.wideLogo }]}
-            />
-            <div>
-              <h3>{data.name}</h3>
-              <p id={`focus-${id}`}>{data.focus}</p>
-            </div>
-            <Icon name="arrow" class="go" />
-          </a>
-        </li>
-      ))}
-    </ul>
+      </g>
+      <path d="M18 45h16m-8-8v16m233 98h16m-8-8v16M261 26h12m-6-6v12"></path>
+    </svg>
   </div>
+
+  <ul>
+    {topics.map(({ data }) => (
+      <li>
+        <a href={data.url} target="_blank" rel="noopener noreferrer">
+          <img
+            src={data.logo.src}
+            alt=""
+            width="64"
+            height="64"
+            loading="lazy"
+            decoding="async"
+            class:list={['logo', { wide: data.wideLogo }]}
+          />
+          <div>
+            <h3>{data.name}</h3>
+            <p>{data.focus}</p>
+          </div>
+          <Icon name="arrow" class="go" />
+          <span class="sr-only">Lernmaterial in einem neuen Tab</span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </section>
 
 <style>
   .learning {
-    position: relative;
-    isolation: isolate;
-    background: var(--sheet);
-    color: white;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: radial-gradient(#ffffff55 0.8px, transparent 1px) center / 18px 18px;
-      mask-image: linear-gradient(90deg, black, black 25%, transparent 53%);
-    }
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(40px, 6vw, 120px);
+    padding-block: var(--section);
   }
 
-  .inner {
-    align-items: center;
-    padding-block: clamp(60px, 5.6vw, 90px);
+  .blueprint {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(40px, 5vw, 96px);
   }
 
   .blueprint svg {
-    width: min(78%, 310px);
-    margin: clamp(35px, 3.2vw, 55px) 0 0 -12px;
+    width: min(100%, 560px);
     overflow: visible;
   }
 
+  /* Die oberste Platte trägt die Zweitfarbe des Farbpaars. */
+  .layer-3 > path {
+    fill: var(--pop);
+  }
+
   /* Die drei Platten setzen sich beim Scrollen zusammen, in beide Richtungen. */
-  @supports (animation-timeline: view()) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @media (prefers-reduced-motion: no-preference) {
       .layer {
         animation: assemble linear both;
         animation-timeline: view();
-        animation-range: entry 0% entry 100%;
+        animation-range: entry 0% cover 40%;
       }
       .layer-1 {
-        --x: 24px;
-        --y: 10px;
+        --y: 14px;
       }
       .layer-2 {
-        --x: -26px;
-        --y: -22px;
-        animation-range: entry 15% entry 100%;
+        --y: -30px;
       }
       .layer-3 {
-        --x: 15px;
-        --y: -48px;
-        animation-range: entry 30% entry 100%;
+        --y: -78px;
       }
     }
   }
   @keyframes assemble {
     from {
-      translate: var(--x) var(--y);
-      opacity: 0.08;
+      translate: 0 var(--y);
     }
   }
 
-  .topics {
+  ul {
     margin: 0;
     padding: 0;
+    border-bottom: 3px solid currentColor;
     list-style: none;
-
-    li + li {
-      border-top: 1px solid #ffffff66;
-    }
-    li:first-child a {
-      padding-top: 0;
-    }
-    li:last-child a {
-      padding-bottom: 0;
-    }
   }
 
   a {
     display: grid;
-    grid-template-columns: 60px 1fr 30px;
-    gap: clamp(16px, 2.4vw, 36px);
+    grid-template-columns: clamp(56px, 5.4vw, 96px) minmax(0, 1fr) auto;
+    gap: clamp(18px, 2.2vw, 44px);
     align-items: center;
-    padding: clamp(26px, 2vw, 34px) 0;
+    padding-block: clamp(28px, 2.8vw, 52px);
+    border-top: 3px solid currentColor;
 
-    &:focus-visible {
-      outline-color: white;
-      outline-offset: 6px;
-    }
     &:hover h3 {
-      text-decoration: underline 1px;
-      text-underline-offset: 5px;
+      text-decoration: underline 0.07em;
+      text-underline-offset: 0.14em;
     }
     :global(.go) {
-      width: 26px;
-      height: 26px;
-      stroke-width: 1.6;
-    }
-    &:hover :global(.go) {
-      @media (prefers-reduced-motion: no-preference) {
-        transform: translate(4px, -4px);
-      }
+      width: clamp(26px, 2.2vw, 40px);
+      height: clamp(26px, 2.2vw, 40px);
     }
   }
 
+  /* Logos einfarbig: weiß auf Kobalt, schwarz auf den hellen Flächen. */
   .logo {
-    width: 52px;
-    height: 52px;
-    filter: brightness(0) invert(1);
+    width: 84%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: brightness(0) invert(var(--logo-invert));
 
     &.wide {
-      width: 64px;
-      height: 64px;
-      margin-left: -5px;
+      width: 100%;
     }
   }
 
   h3 {
-    margin: 0 0 8px;
-    font-size: clamp(26px, 2.3vw, 36px);
-    font-weight: 500;
-    letter-spacing: -0.045em;
+    font-size: clamp(1.75rem, 1rem + 2.6vw, 4rem);
   }
 
   p {
-    color: #f2f4ff;
-    font-size: clamp(16px, 1.25vw, 19px);
-    font-weight: 400;
-    line-height: 1.45;
+    margin-top: 0.5em;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+    line-height: 1.35;
+    text-wrap: pretty;
   }
 
-  @media (max-width: 925px) {
-    a {
-      grid-template-columns: 48px 1fr 21px;
-
-      :global(.go) {
-        width: 21px;
-        height: 21px;
-      }
-    }
-    .logo {
-      width: 42px;
-      height: 42px;
-
-      &.wide {
-        width: 54px;
-        height: 54px;
-      }
-    }
-  }
-
-  @media (max-width: 760px) {
-    .learning::before {
-      mask-image: linear-gradient(180deg, black, transparent 38%);
-    }
-    .inner {
-      padding: 44px 0 52px;
+  @media (max-width: 900px) {
+    .learning {
+      grid-template-columns: minmax(0, 1fr);
     }
     .blueprint {
-      display: flex;
+      flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 32px;
-
-      h2 {
-        margin: 0;
-        font-size: clamp(35px, 10vw, 58px);
-      }
-      svg {
-        width: min(30%, 132px);
-        margin: 0;
-      }
+      gap: 24px;
     }
-    a {
-      grid-template-columns: 42px 1fr 21px;
-    }
-    h3 {
-      font-size: 24px;
-    }
-    p {
-      font-size: 16px;
-    }
-  }
-
-  @media (max-width: 370px) {
-    a {
-      grid-template-columns: 34px 1fr 21px;
-      gap: 12px;
-    }
-    .logo {
-      width: 34px;
-      height: 34px;
-
-      &.wide {
-        width: 44px;
-        height: 44px;
-      }
+    .blueprint svg {
+      flex: none;
+      width: min(50%, 340px);
     }
   }
 </style>

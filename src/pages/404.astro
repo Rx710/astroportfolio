@@ -3,39 +3,33 @@ import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Seite nicht gefunden" noindex>
-  <main class="wrap not-found">
-    <p class="mono">Fehler 404</p>
-    <h1>
-      Diese Seite gibt es nicht<span class="dot">.</span>
-    </h1>
-    <p class="prose-like">
-      Vielleicht hat sich die Adresse geändert. Auf der Startseite findest du alle Projekte und Notizen.
-    </p>
-    <a class="pill pill-dark" href="/">
-      Zur Startseite
-    </a>
+  <main class="not-found field wrap">
+    <div class="text">
+      <h1>Hier ist nichts</h1>
+      <p class="lead">
+        Diese Seite gibt es nicht oder nicht mehr. Auf der Startseite findest du alle Projekte und Notizen.
+      </p>
+      <a class="button button-solid" href="/">
+        Zur Startseite
+      </a>
+    </div>
   </main>
 </Base>
 
 <style>
   .not-found {
     display: grid;
-    align-content: center;
-    justify-items: start;
-    gap: 28px;
+    align-items: center;
     min-height: 100dvh;
   }
+  .text {
+    display: grid;
+    justify-items: start;
+    gap: clamp(28px, 3vw, 48px);
+  }
   h1 {
-    font-size: clamp(48px, 9vw, 128px);
-    line-height: 0.98;
-  }
-  .dot {
-    color: var(--accent);
-  }
-  .prose-like {
-    max-width: 40ch;
-    color: var(--muted);
-    font-size: clamp(17px, 1.4vw, 21px);
-    font-weight: 400;
+    margin-left: -0.05em;
+    font-size: clamp(3.25rem, 12vw, 15rem);
+    line-height: 0.86;
   }
 </style>
