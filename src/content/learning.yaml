@@ -1,0 +1,20 @@
+# Aktuelle Lernthemen mit Leitfrage und Link zum Lernmaterial.
+- id: systemdesign
+  order: 1
+  name: Systemdesign
+  logo: ../assets/logos/system.svg
+  focus: Wie halte ich Cache und Datenbank synchron?
+  url: "https://github.com/donnemartin/system-design-primer"
+- id: go
+  order: 2
+  name: Go
+  logo: ../assets/logos/goword.svg
+  wideLogo: true
+  focus: Wie verteile ich Aufgaben über Channels auf mehrere Goroutinen?
+  url: "https://go.dev/tour/concurrency/1"
+- id: kubernetes
+  order: 3
+  name: Kubernetes
+  logo: ../assets/logos/kubernetes.svg
+  focus: Wie spiele ich eine neue Version ohne Ausfallzeit ein?
+  url: "https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/"

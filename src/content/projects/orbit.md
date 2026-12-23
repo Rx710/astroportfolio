@@ -1,0 +1,12 @@
+---
+title: Orbit
+type: Projektplanung
+order: 1
+tools: [JavaScript, CSS Grid, Local Storage]
+image: ../../assets/images/orbit.jpg
+demo: /demos/orbit.html
+source: /demos/orbit.html
+sample: true
+---
+
+Mit Orbit planst du dein Projekt auf einem Kanban-Board. Verschiebe Aufgaben zwischen den Spalten und arbeite auch offline weiter.
