@@ -1,0 +1,116 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog id="demo" class="demo" aria-labelledby="demo-title" {...{ closedby: 'any' }}>
+  <div class="bar">
+    <h1 id="demo-title" class="title">
+      Demo
+    </h1>
+    <form method="dialog">
+      <button class="icon" aria-label="Demo schließen" title="Schließen">
+        <Icon name="cross" />
+      </button>
+    </form>
+  </div>
+  <iframe title="Projektdemo"></iframe>
+</dialog>
+
+<style>
+  .demo {
+    width: min(1180px, 95vw);
+    max-width: 100%;
+    height: min(820px, 93dvh);
+    max-height: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--ink);
+
+    &:modal {
+      overscroll-behavior: contain;
+    }
+    &::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: #000a;
+    }
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    padding: 0 12px 0 22px;
+  }
+
+  .title {
+    font: 700 1rem/1.2 var(--body);
+    letter-spacing: -0.025em;
+    text-transform: none;
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: calc(100% - 58px);
+    border: 0;
+  }
+
+  @media (max-width: 760px) {
+    .demo {
+      width: 100%;
+      height: 100dvh;
+      border-radius: 0;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#demo')!;
+  const frame = dialog.querySelector('iframe')!;
+  const title = dialog.querySelector('#demo-title')!;
+
+  document.addEventListener('click', (event) => {
+    const trigger = (event.target as Element).closest<HTMLElement>('[data-demo]');
+    if (!trigger) return;
+    const name = trigger.dataset.title ?? '';
+    title.textContent = `Demo: ${name}`;
+    frame.title = `Demo von ${name}`;
+    frame.src = trigger.dataset.demo!;
+    dialog.showModal();
+  });
+
+  dialog.addEventListener('close', () => frame.removeAttribute('src'));
+
+  // Escape in der eingebetteten Demo schließt den Dialog, solange dort kein eigener Dialog offen ist.
+  frame.addEventListener('load', () => {
+    const doc = frame.contentDocument;
+    doc?.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !doc.querySelector('dialog[open]')) {
+        event.preventDefault();
+        dialog.close();
+      }
+    });
+  });
+
+  // Schließen per Klick auf den Hintergrund, wo closedby="any" noch fehlt (Safari).
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (event: PointerEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (event) => (pressedOutside = outside(event)));
+    dialog.addEventListener('pointerup', (event) => {
+      if (pressedOutside && outside(event)) dialog.close();
+    });
+  }
+</script>

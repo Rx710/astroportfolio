@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit — Aufgabenübersicht</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f6f7fa;background:#13141a;font:15px Arial,sans-serif;--line:#32333c}
+button,input,select{font:inherit;color:inherit;background:#262731;border:1px solid var(--line);border-radius:8px;padding:10px 15px}
+button,select{cursor:pointer}button:hover,select:hover{border-color:#b6abfd}
+header,section,.row,.task div,nav{display:flex;align-items:center;justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line);padding:0 4%}
+.logo{display:flex;align-items:center;font-size:26px;font-weight:bold;gap:11px;letter-spacing:-1px}
+.logo:before{content:"";width:20px;height:20px;border:6px solid #aa96fc;border-radius:50%;box-shadow:inset 4px 3px #5347ab;transform:skew(-12deg)}
+#saved{color:#b1b1c2;font-size:14px;text-align:right}
+main{width:92%;margin:44px auto}h1{font-size:36px;margin:0;letter-spacing:-1.6px}
+.primary{border:none;background:#baa9ff;color:#161225;font-weight:bold;padding:12px 19px}
+.primary:hover{background:#d6ccff}
+nav{margin:30px 0 22px;gap:24px;justify-content:start;border-bottom:1px solid var(--line)}
+nav button{background:none;border:none;color:#b1b1c2;padding:0 0 14px;border-bottom:2px solid transparent;border-radius:0}
+nav button.active{border-color:#baa9ff;color:white}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.column{background:#1b1c23;border:1px solid #272830;padding:14px;border-radius:14px;min-width:0}
+.column.over{outline:2px solid #aa96fc}
+.row{margin:4px 4px 17px;font-weight:bold;gap:8px}
+.row i{width:9px;height:9px;border-radius:100%}
+.row small{margin-right:auto;background:#34343e;padding:3px 7px;border-radius:6px;font-weight:400}
+.row button,.remove{padding:1px 5px;background:none;border:none;color:#adadb7;font-size:20px}
+.task{background:#272831;padding:17px;border-radius:10px;border:1px solid #353641;margin-top:12px;cursor:grab}
+.task strong{font-size:17px;line-height:1.35;display:block;margin:13px 0 20px;letter-spacing:-.35px;overflow-wrap:anywhere}
+.badge{font-size:12px;padding:4px 8px;border-radius:5px}
+.task select{font-size:13px;border:0;padding:4px 0;background:#272831;color:#c3c4d2}
+.remove:hover{color:#ffa3a3}
+dialog{background:#1c1c25;border:1px solid #454554;color:white;border-radius:14px;width:min(420px,95vw);padding:24px}
+dialog::backdrop{background:#0009}
+form{display:grid;gap:16px}form label{display:grid;gap:8px}input{width:100%}h2{margin:0}
+@media(max-width:730px){main{margin:25px auto}#board{grid-template-columns:1fr}h1{font-size:25px}#saved{max-width:56%}.primary{padding:11px 12px}.column{padding:12px}}
+@media(max-width:400px){h1{font-size:22px}.primary{font-size:14px;padding:11px 10px}nav{gap:16px}nav button{font-size:14px}}
+</style>
+<header><div class="logo">Orbit</div><div id="saved" role="status"></div></header>
+<main><section><h1>Produktstart</h1><button class="primary" id="new">＋ Aufgabe</button></section>
+<nav><button class="active" id="all">Alle Aufgaben</button><button id="active">Offene Aufgaben</button></nav>
+<div id="board"></div></main>
+<dialog><form><h2>Neue Aufgabe</h2><label>Titel<input id="name" required maxlength="100" placeholder="Was steht an?"></label>
+<label>Kategorie<select id="type"><option>Design</option><option>Entwicklung</option><option>Marketing</option></select></label>
+<section><button type="button" id="cancel">Abbrechen</button><button class="primary">Erstellen</button></section></form></dialog>
+<script>
+const $=s=>document.querySelector(s), stages=['Offen','In Arbeit','Erledigt'],colors=['#b8bac8','#b9a1ff','#62deae'];
+const labels={Design:'#c5a6ff',Entwicklung:'#85bffe',Marketing:'#ffb67c'};
+let tasks=[
+ [1,'Design','Einstieg skizzieren',0],[2,'Entwicklung','E-Mail-Vorschau einrichten',0],
+ [3,'Entwicklung','Suchleiste entwickeln',1],[4,'Design','Symbole prüfen',1],
+ [5,'Marketing','Ankündigung schreiben',2],[6,'Design','Markenfarben festlegen',2]
+],drag=null,stage=0,openOnly=false;
+const key='orbit-board-v1';
+try{
+ const stored=JSON.parse(localStorage.getItem(key));
+ if(Array.isArray(stored)){
+  const samples=new Map(tasks.map(t=>[t[0],t[2]]));
+  tasks=stored.map(([id,cat,title,state])=>[id,cat==='Engineering'?'Entwicklung':cat,samples.get(id)??title,state]);
+ }
+}catch{}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(tasks));$('#saved').textContent='✓  Lokal gespeichert'}
+ catch{$('#saved').textContent='Änderungen bleiben nur für diese Sitzung erhalten.'}
+}
+function add(parent,tag,txt,cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e;
+}
+function create(s){
+ stage=s;$('form').reset();$('dialog').showModal();$('#name').focus();
+}
+function move(id,s){
+ const task=tasks.find(t=>t[0]===id);if(!task)return;
+ task[3]=s;render();
+ const target=document.getElementById('task'+id)||$('#active');target.focus();
+}
+function render(){
+ save();$('#board').replaceChildren();
+ stages.forEach((s,i)=>{
+  const items=tasks.filter(t=>t[3]===i&&(!openOnly||i!==2));
+  const col=add($('#board'),'div','','column');
+  const head=add(col,'div','','row');add(head,'i','').style.background=colors[i];
+  add(head,'span',s);add(head,'small',items.length);
+  const plus=add(head,'button','+');plus.ariaLabel='Neue Aufgabe in der Spalte '+s;plus.onclick=()=>create(i);
+  col.ondragover=e=>{e.preventDefault();col.classList.add('over')};
+  col.ondragleave=()=>col.classList.remove('over');
+  col.ondrop=e=>{e.preventDefault();move(drag,i)};
+  if(openOnly&&i===2)add(col,'p','Erledigte Aufgaben sind ausgeblendet.');
+  for(const [id,cat,title,state] of items){
+   const el=add(col,'div','','task');el.draggable=true;
+   el.ondragstart=e=>{drag=id;e.dataTransfer.setData('text/plain',String(id))};
+   el.ondragend=()=>{drag=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))};
+   const badge=add(el,'span',cat,'badge');badge.style.color=labels[cat];badge.style.background=labels[cat]+'1f';
+   add(el,'strong',title);
+   const foot=add(el,'div',''),sel=add(foot,'select','');sel.id='task'+id;sel.ariaLabel='Status von '+title;
+   stages.forEach(t=>add(sel,'option',t));sel.selectedIndex=state;sel.onchange=()=>move(id,sel.selectedIndex);
+   const del=add(foot,'button','×','remove');del.ariaLabel='Aufgabe löschen – '+title;
+   del.onclick=()=>{tasks=tasks.filter(t=>t[0]!==id);render();$('#new').focus()};
+  }
+ });
+}
+function filter(open){
+ openOnly=open;$('#all').classList.toggle('active',!open);$('#active').classList.toggle('active',open);render()
+}
+$('#all').onclick=()=>filter(false);$('#active').onclick=()=>filter(true);
+$('#new').onclick=()=>create(0);$('#cancel').onclick=()=>$('dialog').close();
+$('form').onsubmit=e=>{
+ e.preventDefault();const title=$('#name').value.trim();if(!title){$('#name').focus();return}
+ const id=Date.now();tasks.push([id,$('#type').value,title,stage]);$('dialog').close();
+ filter(stage===2?false:openOnly);document.getElementById('task'+id).focus()
+};
+render();
+</script></html>

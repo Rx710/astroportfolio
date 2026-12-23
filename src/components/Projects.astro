@@ -1,0 +1,323 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+
+const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = await Promise.all(entries.map(async (entry) => ({ ...entry, ...(await render(entry)) })));
+const isExternal = (url: string) => url.startsWith('https://');
+---
+
+<section class="work section wrap" id="work" tabindex="-1" aria-labelledby="work-title">
+  <div class="section-title">
+    <h2 id="work-title">
+      Meine Projekte<sup>({String(projects.length).padStart(2, '0')})</sup>
+    </h2>
+    <div class="views" role="group" aria-label="Projektansicht" hidden>
+      <button
+        type="button"
+        class="icon"
+        data-view="rows"
+        aria-pressed="true"
+        aria-label="Projekte als Liste anzeigen"
+        title="Liste"
+      >
+        <Icon name="rows" />
+      </button>
+      <button
+        type="button"
+        class="icon"
+        data-view="grid"
+        aria-pressed="false"
+        aria-label="Projekte als Raster anzeigen"
+        title="Raster"
+      >
+        <Icon name="grid" />
+      </button>
+    </div>
+  </div>
+
+  <div class="projects" id="projects">
+    {projects.map(({ data, Content }) => {
+      const external = isExternal(data.demo);
+      const previewLabel = `Demo von ${data.title} öffnen`;
+      return (
+        <article class="project">
+          {external ? (
+            <a
+              class="preview"
+              href={data.demo}
+              target="_blank"
+              rel="noopener"
+              aria-label={`${previewLabel} (neuer Tab)`}
+            >
+              <Picture
+                src={data.image}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1100, 1370]}
+                sizes="(max-width: 760px) 89vw, (max-width: 1000px) 44vw, 50vw"
+              />
+              <span class="icon corner">
+                <Icon name="arrow" />
+              </span>
+            </a>
+          ) : (
+            <button
+              class="preview"
+              type="button"
+              data-demo={data.demo}
+              data-title={data.title}
+              aria-label={previewLabel}
+            >
+              <Picture
+                src={data.image}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1100, 1370]}
+                sizes="(max-width: 760px) 89vw, (max-width: 1000px) 44vw, 50vw"
+              />
+              <span class="icon corner">
+                <Icon name="arrow" />
+              </span>
+            </button>
+          )}
+          <div class="copy">
+            <p class="mono label">
+              {data.sample && 'Beispielprojekt / '}
+              {data.type}
+            </p>
+            <h3>{data.title}</h3>
+            <div class="prose">
+              <Content />
+            </div>
+            <ul class="tags" aria-label="Technologien">
+              {data.tools.map((tool) => (
+                <li>{tool}</li>
+              ))}
+            </ul>
+            <div class="links">
+              {external ? (
+                <a href={data.demo} target="_blank" rel="noopener">
+                  Demo öffnen <Icon name="arrow" />
+                  <span class="sr-only">(neuer Tab)</span>
+                </a>
+              ) : (
+                <button type="button" class="accent" data-demo={data.demo} data-title={data.title}>
+                  Demo starten
+                </button>
+              )}
+              {data.source &&
+                (isExternal(data.source) ? (
+                  <a href={data.source} target="_blank" rel="noopener">
+                    Zum Quellcode <Icon name="arrow" />
+                    <span class="sr-only">(neuer Tab)</span>
+                  </a>
+                ) : (
+                  <a href={data.source} download>
+                    Code herunterladen <Icon name="down" />
+                  </a>
+                ))}
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .views {
+    display: flex;
+    gap: 5px;
+
+    &[hidden] {
+      display: none;
+    }
+    button {
+      border-radius: 8px;
+      color: var(--muted);
+    }
+    button[aria-pressed='true'] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+
+  .projects {
+    display: grid;
+    gap: clamp(52px, 6vw, 100px);
+  }
+
+  .project {
+    display: grid;
+    grid-template-columns: 56% 37%;
+    gap: 7%;
+    align-items: center;
+
+    &:nth-child(even) {
+      grid-template-columns: 37% 56%;
+
+      .preview {
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+  }
+
+  /* Jedes Element bekommt einen eigenen Übergang beim Wechsel zwischen Liste und Raster. */
+  .preview,
+  .copy {
+    view-transition-name: match-element;
+    view-transition-class: project;
+  }
+
+  .preview {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.45;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #a9b5fd;
+
+    :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform 0.5s ease;
+      }
+    }
+    &:hover :global(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(1.035);
+      }
+    }
+  }
+
+  .corner {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: white;
+    color: #0b0b0b;
+
+    .preview:hover & {
+      background: var(--blue);
+      color: white;
+    }
+  }
+
+  .label {
+    color: var(--muted);
+  }
+
+  h3 {
+    margin: 14px 0;
+    font-size: clamp(36px, 3.8vw, 60px);
+    line-height: 1.1;
+    letter-spacing: -0.065em;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    margin-top: 28px;
+
+    :is(a, button) {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--rule);
+
+      &:hover {
+        color: var(--accent);
+      }
+    }
+    .accent {
+      color: var(--accent);
+    }
+    :global(.i) {
+      width: 17px;
+      height: 17px;
+    }
+  }
+
+  .projects.grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+
+    .project {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 28px;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .project,
+    .project:nth-child(even) {
+      grid-template-columns: 1fr 1fr;
+      gap: 5%;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .views,
+    .views:not([hidden]) {
+      display: none;
+    }
+    .projects.grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 52px;
+    }
+    .project,
+    .project:nth-child(even),
+    .projects.grid .project {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 24px;
+    }
+    .links {
+      gap: 16px;
+      margin-top: 22px;
+      font-size: 15px;
+    }
+  }
+</style>
+
+<style is:global>
+  ::view-transition-group(.project) {
+    animation-duration: 0.56s;
+    animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
+  }
+</style>
+
+<script>
+  const list = document.querySelector<HTMLElement>('#projects')!;
+  const group = document.querySelector<HTMLElement>('.views')!;
+  const buttons = group.querySelectorAll<HTMLButtonElement>('[data-view]');
+
+  // Die Umschaltung funktioniert nur mit JavaScript, deshalb erscheint sie erst jetzt.
+  group.hidden = false;
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      const update = () => {
+        list.classList.toggle('grid', button.dataset.view === 'grid');
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      };
+      if (document.startViewTransition) document.startViewTransition(update);
+      else update();
+    });
+  }
+</script>
